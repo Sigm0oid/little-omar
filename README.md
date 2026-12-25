@@ -11,12 +11,11 @@ A bright, chunky **cartoon-style website + Android mobile app** designed for tod
 - **Bilingual (EN + AR RTL)** & **Parent Gate** math lock before paid tiers.
 - **Website + Android Mobile App**: PWA (`manifest.json`) + Capacitor Android (`package.json`, `capacitor.config.json`).
 
-## GitHub Actions: APK Build & Google Play Publishing
+## GitHub Actions: Simple v1 APK Build (No Google Cloud Needed!)
 Workflow: [`.github/workflows/build-and-publish-android.yml`](.github/workflows/build-and-publish-android.yml)
-1. **Debug APK**: Built automatically on every `v*` tag push or manual run and uploaded as a GitHub Artifact (`little-omar-debug-apk`).
-2. **Signed Release AAB + Google Play Upload**: Add these repository secrets:
-   - `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `KEY_PASSWORD`
-   - `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`
+- Runs automatically on every push to `main`, `v*` tag, or manual trigger.
+- Builds and uploads **`little-omar-v1-apk`** (`app-debug.apk`) ready to install directly on any Android phone!
+- Google Play Console signing & publishing can be added later once you're ready for store release.
 
 ## Quick Start (Web)
 Open `index.html` in any browser — zero build step required!
