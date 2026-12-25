@@ -1,0 +1,52 @@
+name: Monthly Toddler Quiz Pack Generator (Gemini)
+
+on:
+  schedule:
+    - cron: "0 8 1 * *"
+  workflow_dispatch:
+    inputs:
+      theme:
+        description: "Monthly theme (e.g., Honesty & Sharing)"
+        required: false
+        default: "Patience, Kindness & Thankfulness"
+
+permissions:
+  contents: write
+
+jobs:
+  generate-pack:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install google-genai
+      - name: Generate new monthly pack JSON
+        run: |
+          python - <<'PY'
+          import datetime as dt, json, os, re
+          from pathlib import Path
+          from google import genai
+          month_slug = dt.date.today().strftime("%Y-%m")
+          theme = os.environ.get("PACK_THEME", "Patience, Kindness & Thankfulness")
+          client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+          resp = client.models.generate_content(
+              model="gemini-2.5-flash",
+              contents=f"Create a toddler (ages 2-5) bilingual EN/AR Islamic ethics quiz pack JSON for {month_slug} about '{theme}' with 2 sort/order activities and emoji items.",
+              config={"response_mime_type": "application/json"},
+          )
+          data = json.loads(re.sub(r"^```(?:json)?\s*|\s*```$", "", resp.text.strip()))
+          out = Path(f"packs/{month_slug}.json")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print("Generated", out)
+          PY
+        env:
+          PACK_THEME: ${{ github.event.inputs.theme || 'Patience, Kindness & Thankfulness' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monthly-pack
+          path: packs/

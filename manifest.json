@@ -1,0 +1,9 @@
+{
+  "name": "Little Omar — Ages 2–5 Islamic Ethics Game",
+  "short_name": "Little Omar",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#CBEFFF",
+  "theme_color": "#FF7A59",
+  "description": "100+ progressive drag-and-drop ethics & tidy-room tasks for toddlers aged 2–5 with real furniture illustrations."
+}

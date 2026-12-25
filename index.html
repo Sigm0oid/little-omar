@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Little Omar — 100 Tasks (Ages 2–5)</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <strong style="font-size:20px;">Little Omar</strong>
+        <span class="badge">Ages 2–5 • 100 Tasks</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <span id="progressPill" class="badge">0 / 100</span>
+        <span id="starPill" class="badge">⭐ 0</span>
+        <button id="langBtn" class="btn btn-gold">العربية</button>
+        <button id="subOpenBtn" class="btn btn-crimson">Parents</button>
+      </div>
+    </header>
+
+    <section class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h2 style="margin:0; font-size:20px;">10 Progressive Levels (Complete L1 → Unlock L2!)</h2>
+      </div>
+      <div id="levelGrid" class="pack-grid"></div>
+    </section>
+
+    <section id="gameStage" class="card"></section>
+  </div>
+
+  <div id="parentModal" class="modal-bg hidden">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2 style="margin:0;">Parent Zone 🔒</h2>
+        <button id="closeModalBtn" class="btn">✕</button>
+      </div>
+      <div id="gateStep">
+        <p>Quick check for grown-ups! What is <strong id="gateQuestion"></strong></p>
+        <div style="display:flex; gap:8px;">
+          <input id="gateInput" type="number" style="flex:1; padding:10px; border:3px solid #2B2338; border-radius:12px; font-size:18px; font-weight:800;" />
+          <button id="gateCheckBtn" class="btn btn-gold">Enter</button>
+        </div>
+      </div>
+      <div id="subStep" class="hidden">
+        <p style="font-size:14px; margin-top:0;">Unlock all 10 levels (100 tasks) &amp; monthly packs! (MVP demo unlock; ready for Google Play Billing.)</p>
+        <div class="tier">
+          <div><strong>Monthly Pass</strong><div style="font-size:12px;">All 100 tasks + monthly packs</div></div>
+          <button class="btn btn-gold unlock-btn">$2.99/mo</button>
+        </div>
+        <div class="tier">
+          <div><strong>Yearly Family Plan</strong><div style="font-size:12px;">Save 30% • Sadaqah Jariyah</div></div>
+          <button class="btn btn-crimson unlock-btn">$24.99/yr</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="tasks_100.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
