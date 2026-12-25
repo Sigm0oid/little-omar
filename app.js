@@ -3,9 +3,10 @@
   const DONE_KEY = "little_omar_completed_levels_v1";
   const TASKS_DONE_KEY = "little_omar_completed_tasks_v1";
   const UNLOCK_KEY = "little_omar_subscribed_v1";
+  const TEST_UNLOCK_ALL = true; // All 10 levels (100 tasks) unlocked for testing
 
   let lang = "en";
-  let subscribed = localStorage.getItem(UNLOCK_KEY) === "true";
+  let subscribed = TEST_UNLOCK_ALL || localStorage.getItem(UNLOCK_KEY) === "true";
   let completedLevels = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || "[]"));
   let completedTasks = new Set(JSON.parse(localStorage.getItem(TASKS_DONE_KEY) || "[]"));
   let stars = parseInt(localStorage.getItem("little_omar_stars") || "0", 10);
@@ -65,8 +66,7 @@
   }
 
   function isLevelUnlocked(lvlObj) {
-    // STRICT progression: Level 1 is always open; Level N requires Level N-1 completed!
-    if (lvlObj.lvl === 1) return true;
+    if (TEST_UNLOCK_ALL || lvlObj.lvl === 1) return true;
     return completedLevels.has(lvlObj.lvl - 1);
   }
 
@@ -76,12 +76,17 @@
     LEVELS.forEach((lvl) => {
       const done = completedLevels.has(lvl.lvl);
       const progOk = isLevelUnlocked(lvl);
-      const payLocked = !lvl.free && !subscribed;
+      const payLocked = !TEST_UNLOCK_ALL && !lvl.free && !subscribed;
       const doneCount = lvl.tasks.filter((t) => completedTasks.has(t.id)).length;
       const locked = !progOk || payLocked;
 
       const el = document.createElement("button");
+      el.type = "button";
       el.className = "pack-card" + (locked ? " locked" : "");
+      if (lvl.lvl === activeLvl) {
+        el.style.outline = "4px solid #3EA6FF";
+        el.style.outlineOffset = "2px";
+      }
       let badge = done ? "✅ DONE" : !progOk ? `🔒 Finish L${lvl.lvl - 1}` : payLocked ? "🔒 Parent Unlock" : "▶ PLAY";
       el.innerHTML = `
         <span class="badge ${locked ? "badge-lock" : ""}">${badge}</span>
@@ -96,7 +101,10 @@
         }
         if (payLocked) { openParentGate(); return; }
         activeLvl = lvl.lvl;
+        renderLevels();
         renderGame();
+        const st = document.getElementById("gameStage");
+        if (st) st.scrollIntoView({ behavior: "smooth", block: "start" });
       };
       grid.appendChild(el);
     });
@@ -108,7 +116,10 @@
     stage.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <span class="badge">${lang === "ar" ? `المستوى ${lvl.lvl}` : `LEVEL ${lvl.lvl}`} • ${lvl.taskCount} tasks</span>
-        <span id="lvlProgress" style="font-weight:900; font-size:14px;"></span>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="lvlProgress" style="font-weight:900; font-size:14px;"></span>
+          <button id="replayLvlBtn" type="button" class="btn" style="padding:5px 10px; font-size:12px;">↺ Reset</button>
+        </div>
       </div>
       <h2 style="margin:8px 0 4px; font-size:23px;">${lang === "ar" ? lvl.title_ar : lvl.title_en}</h2>
       <p style="margin:0 0 8px; font-size:15.5px;">${lang === "ar" ? "اسحب أو اضغط كل عنصر وضعه في مكانه الصحيح!" : "Drag or tap each item and place it onto the matching furniture!"}</p>
@@ -120,6 +131,13 @@
 
     const zonesEl = stage.querySelector("#zones");
     const trayEl = stage.querySelector("#tray");
+    stage.querySelector("#replayLvlBtn").onclick = () => {
+      lvl.tasks.forEach((t) => completedTasks.delete(t.id));
+      completedLevels.delete(lvl.lvl);
+      saveState();
+      renderLevels();
+      renderGame();
+    };
     let remaining = lvl.tasks.filter((t) => !completedTasks.has(t.id)).length;
     stage.querySelector("#lvlProgress").textContent = `${lvl.taskCount - remaining} / ${lvl.taskCount}`;
 

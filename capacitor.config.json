@@ -1,6 +1,5 @@
 {
   "appId": "com.sadakajaria.littleomar",
   "appName": "Little Omar",
-  "webDir": ".",
-  "bundledWebRuntime": false
+  "webDir": "www"
 }

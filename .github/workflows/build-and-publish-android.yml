@@ -21,13 +21,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Stage web assets into www/ for Capacitor
+        run: |
+          rm -rf www && mkdir -p www
+          cp index.html styles.css app.js tasks_100.js manifest.json www/
+
       - name: Install Capacitor & create Android project
         run: |
           npm install --no-audit --no-fund
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
-      - name: Build Debug APK (no Google Cloud / Play account required)
+      - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug
 
