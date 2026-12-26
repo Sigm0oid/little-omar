@@ -24,7 +24,7 @@ jobs:
       - name: Stage web assets into www/ for Capacitor
         run: |
           rm -rf www && mkdir -p www
-          cp index.html styles.css app.js tasks_100.js manifest.json www/
+          cp index.html styles.css app.js sfx.js tasks_100.js manifest.json www/
 
       - name: Install Capacitor & create Android project
         run: |

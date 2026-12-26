@@ -22,18 +22,21 @@
   }
 
   function chime(ok = true) {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const notes = ok ? [523, 659, 784] : [250];
-      notes.forEach((f, i) => {
-        const o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "sine"; o.frequency.value = f;
-        g.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.08);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.08 + 0.18);
-        o.connect(g); g.connect(ctx.destination);
-        o.start(ctx.currentTime + i * 0.08); o.stop(ctx.currentTime + i * 0.08 + 0.2);
-      });
-    } catch (_) {}
+    if (!window.LittleOmarSFX) return;
+    if (ok) window.LittleOmarSFX.success();
+    else window.LittleOmarSFX.wrong();
+  }
+  function launchConfetti() {
+    const colors = ["#FF7A59", "#FFD447", "#42C98A", "#3EA6FF", "#9B72FF", "#FF6B9D"];
+    for (let i = 0; i < 36; i++) {
+      const p = document.createElement("div");
+      p.className = "confetti-piece";
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = colors[i % colors.length];
+      p.style.animationDuration = (1.1 + Math.random() * 0.9) + "s";
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 2200);
+    }
   }
 
   function zoneFurnitureSVG(zoneId) {
@@ -100,6 +103,7 @@
           return;
         }
         if (payLocked) { openParentGate(); return; }
+        window.LittleOmarSFX?.click();
         activeLvl = lvl.lvl;
         renderLevels();
         renderGame();
@@ -123,7 +127,7 @@
       </div>
       <h2 style="margin:8px 0 4px; font-size:23px;">${lang === "ar" ? lvl.title_ar : lvl.title_en}</h2>
       <p style="margin:0 0 8px; font-size:15.5px;">${lang === "ar" ? "اسحب أو اضغط كل عنصر وضعه في مكانه الصحيح!" : "Drag or tap each item and place it onto the matching furniture!"}</p>
-      <div class="room-stage"><div id="zones" class="zones"></div></div>
+      <div class="room-stage"><div id="zones" class="zones"></div><div class="room-rug"></div></div>
       <div id="tray" class="tray"></div>
       <div id="winBox" class="win-banner hidden"></div>
       <button id="nextLvlBtn" class="btn btn-mint hidden" style="margin-top:12px; width:100%;"></button>
@@ -145,6 +149,10 @@
       const doneNow = lvl.tasks.filter((t) => completedTasks.has(t.id)).length;
       stage.querySelector("#lvlProgress").textContent = `${doneNow} / ${lvl.taskCount}`;
       if (doneNow >= lvl.taskCount) {
+        if (!completedLevels.has(lvl.lvl)) {
+          window.LittleOmarSFX?.levelUp();
+          launchConfetti();
+        }
         completedLevels.add(lvl.lvl);
         saveState();
         renderLevels();
@@ -214,6 +222,7 @@
       te.innerHTML = `<span class="em">${t.emoji}</span><span class="lbl">${lang === "ar" ? t.label_ar : t.label_en}</span>`;
       te.ondragstart = (e) => e.dataTransfer.setData("text/plain", t.id);
       te.onclick = () => {
+        window.LittleOmarSFX?.pickup();
         document.querySelectorAll(".tile").forEach((x) => x.classList.remove("selected"));
         selectedTileId = t.id;
         te.classList.add("selected");
@@ -237,7 +246,13 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     saveState();
+    const sBtn = document.getElementById("soundBtn");
+    if (sBtn) {
+      sBtn.textContent = window.LittleOmarSFX?.isMuted() ? "🔇" : "🔊";
+      sBtn.onclick = () => { sBtn.textContent = window.LittleOmarSFX.toggleMute() ? "🔇" : "🔊"; };
+    }
     document.getElementById("langBtn").onclick = () => {
+      window.LittleOmarSFX?.click();
       lang = lang === "en" ? "ar" : "en";
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
       document.body.classList.toggle("rtl", lang === "ar");
