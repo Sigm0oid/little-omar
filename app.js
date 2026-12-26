@@ -39,32 +39,104 @@
     }
   }
 
-  function zoneFurnitureSVG(zoneId) {
-    if (zoneId === "shelf") {
+  function zoneFurnitureSVG(zoneId, labelText = "") {
+    const k = (labelText || "").toLowerCase();
+    if (k.includes("fruit") || k.includes("bowl")) {
+      // Ceramic Fruit Bowl
       return `<svg class="zone-art" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
-        <rect x="14" y="10" width="192" height="104" rx="10" fill="#B07744" stroke="#2B2338" stroke-width="5"/>
-        <rect x="24" y="20" width="172" height="38" rx="4" fill="#FFF3D1" stroke="#2B2338" stroke-width="3.5"/>
-        <rect x="24" y="66" width="172" height="38" rx="4" fill="#FFE6B8" stroke="#2B2338" stroke-width="3.5"/>
-        <rect x="10" y="54" width="200" height="12" rx="5" fill="#D9A16B" stroke="#2B2338" stroke-width="4"/>
-        <rect x="10" y="102" width="200" height="12" rx="5" fill="#D9A16B" stroke="#2B2338" stroke-width="4"/>
-        <rect x="34" y="26" width="12" height="28" rx="2" fill="#FF7A59" stroke="#2B2338" stroke-width="2.5"/>
-        <rect x="48" y="30" width="12" height="24" rx="2" fill="#3EA6FF" stroke="#2B2338" stroke-width="2.5"/>
+        <path d="M30,48 L190,48 Q182,102 110,104 Q38,102 30,48 Z" fill="#F6E6BC" stroke="#8C6A3D" stroke-width="4.5" stroke-linejoin="round"/>
+        <ellipse cx="110" cy="48" rx="80" ry="14" fill="#FFF8E6" stroke="#8C6A3D" stroke-width="4"/>
+        <circle cx="84" cy="42" r="14" fill="#E07A5F"/><circle cx="118" cy="38" r="15" fill="#F2CC8F"/><circle cx="144" cy="44" r="12" fill="#81B29A"/>
+        <rect x="78" y="102" width="64" height="9" rx="4" fill="#D9B98B" stroke="#8C6A3D" stroke-width="3"/>
       </svg>`;
     }
-    if (zoneId === "toybox" || zoneId === "good") {
+    if (k.includes("trash") || k.includes("compost") || k.includes("pick up") || k.includes("clean first")) {
+      // Real Green Recycle/Trash Bin with lid
       return `<svg class="zone-art" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
-        <path d="M24,42 L196,42 L182,108 L38,108 Z" fill="#FF7A59" stroke="#2B2338" stroke-width="5" stroke-linejoin="round"/>
-        <rect x="18" y="28" width="184" height="18" rx="8" fill="#FFA17A" stroke="#2B2338" stroke-width="5"/>
-        <rect x="86" y="62" width="48" height="24" rx="8" fill="#FFFDF7" stroke="#2B2338" stroke-width="4"/>
-        <text x="110" y="79" text-anchor="middle" font-size="13" font-weight="900" fill="#2B2338">${zoneId === "good" ? "GOOD" : "TOYS"}</text>
+        <path d="M62,36 L158,36 L146,108 L74,108 Z" fill="#7DA072" stroke="#46633D" stroke-width="4.5" stroke-linejoin="round"/>
+        <rect x="52" y="24" width="116" height="14" rx="7" fill="#9BC08E" stroke="#46633D" stroke-width="4"/>
+        <rect x="94" y="14" width="32" height="12" rx="5" fill="#7DA072" stroke="#46633D" stroke-width="3.5"/>
+        <text x="110" y="79" text-anchor="middle" font-size="24">♻️</text>
+      </svg>`;
+    }
+    if (k.includes("earth") || k.includes("nature") || k.includes("helps")) {
+      // Terracotta Garden Planter with sprout
+      return `<svg class="zone-art" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+        <line x1="110" y1="54" x2="110" y2="26" stroke="#5C7C52" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="94" cy="30" rx="16" ry="9" fill="#8CC07C" transform="rotate(-22 94 30)"/>
+        <ellipse cx="126" cy="30" rx="16" ry="9" fill="#8CC07C" transform="rotate(22 126 30)"/>
+        <path d="M66,54 L154,54 L142,108 L78,108 Z" fill="#D98B66" stroke="#8C4E32" stroke-width="4.5"/>
+        <rect x="58" y="44" width="104" height="14" rx="6" fill="#E8A27E" stroke="#8C4E32" stroke-width="4"/>
+      </svg>`;
+    }
+    if (k.includes("salah") || k.includes("prayer")) {
+      // Islamic Prayer Mat (Sajjadah) with mihrab arch
+      return `<svg class="zone-art" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+        <rect x="56" y="14" width="108" height="94" rx="8" fill="#4C7C6B" stroke="#2D4C41" stroke-width="4.5"/>
+        <rect x="68" y="24" width="84" height="74" rx="5" fill="#639A86" stroke="#F6E6BC" stroke-width="3"/>
+        <path d="M84,82 L84,54 Q110,28 136,54 L136,82 Z" fill="#F6E6BC" opacity="0.9"/>
+        <line x1="60" y1="10" x2="160" y2="10" stroke="#F6E6BC" stroke-width="3" stroke-dasharray="4 5"/>
+      </svg>`;
+    }
+    if (k.includes("bed") || k.includes("night")) {
+      // Cozy Bed & Starry Pillow
+      return `<svg class="zone-art" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+        <rect x="26" y="54" width="168" height="48" rx="10" fill="#A3C4DE" stroke="#4D6E8A" stroke-width="4.5"/>
+        <rect x="34" y="34" width="54" height="28" rx="12" fill="#FFFDF9" stroke="#4D6E8A" stroke-width="4"/>
+        <rect x="26" y="22" width="14" height="86" rx="5" fill="#C49A6C" stroke="#7A5B3A" stroke-width="3.5"/>
+        <rect x="180" y="52" width="14" height="56" rx="5" fill="#C49A6C" stroke="#7A5B3A" stroke-width="3.5"/>
+        <text x="142" y="84" text-anchor="middle" font-size="22">🌙</text>
+      </svg>`;
+    }
+    if (k.includes("gift") || k.includes("thanks") || k.includes("jazak")) {
+      // Ribboned Gift Box
+      return `<svg class="zone-art" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+        <rect x="58" y="40" width="104" height="68" rx="8" fill="#E89D6D" stroke="#8C4E32" stroke-width="4.5"/>
+        <rect x="50" y="28" width="120" height="18" rx="6" fill="#F2B88F" stroke="#8C4E32" stroke-width="4"/>
+        <rect x="102" y="28" width="16" height="80" fill="#F6E6BC"/>
+        <circle cx="96" cy="22" r="10" fill="#E6B85C" stroke="#8C4E32" stroke-width="3"/>
+        <circle cx="124" cy="22" r="10" fill="#E6B85C" stroke="#8C4E32" stroke-width="3"/>
+      </svg>`;
+    }
+    if (k.includes("salam") || k.includes("hello")) {
+      // Welcome Arched Home Door
+      return `<svg class="zone-art" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+        <path d="M68,108 L68,46 A42,42 0 0,1 152,46 L152,108 Z" fill="#6FA8DC" stroke="#3B5B78" stroke-width="4.5"/>
+        <circle cx="136" cy="68" r="5" fill="#F6E6BC"/>
+        <rect x="46" y="104" width="128" height="8" rx="4" fill="#D9B98B"/>
+      </svg>`;
+    }
+    if (k.includes("kind") || k.includes("hero") || k.includes("good")) {
+      // Kindness Heart Jar
+      return `<svg class="zone-art" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+        <rect x="64" y="26" width="92" height="82" rx="18" fill="#FFF8E6" stroke="#C49A6C" stroke-width="4.5"/>
+        <rect x="76" y="14" width="68" height="16" rx="5" fill="#E6B85C" stroke="#8C6A3D" stroke-width="3.5"/>
+        <text x="110" y="76" text-anchor="middle" font-size="34">💖</text>
+      </svg>`;
+    }
+    if (zoneId === "shelf") {
+      return `<svg class="zone-art" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+        <rect x="20" y="12" width="180" height="100" rx="10" fill="#B88E65" stroke="#7A5B3A" stroke-width="4.5"/>
+        <rect x="30" y="22" width="160" height="36" rx="4" fill="#FFF6E5" stroke="#7A5B3A" stroke-width="3"/>
+        <rect x="30" y="66" width="160" height="36" rx="4" fill="#FCEFD4" stroke="#7A5B3A" stroke-width="3"/>
+        <rect x="16" y="54" width="188" height="10" rx="4" fill="#CFA478" stroke="#7A5B3A" stroke-width="3.5"/>
+        <rect x="42" y="28" width="11" height="26" rx="2" fill="#E07A5F"/><rect x="56" y="32" width="11" height="22" rx="2" fill="#6FA8DC"/>
+      </svg>`;
+    }
+    if (zoneId === "toybox" || k.includes("toy") || k.includes("play")) {
+      return `<svg class="zone-art" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
+        <path d="M28,44 L192,44 L178,108 L42,108 Z" fill="#E89D6D" stroke="#8C4E32" stroke-width="4.5" stroke-linejoin="round"/>
+        <rect x="22" y="30" width="176" height="16" rx="7" fill="#F2B88F" stroke="#8C4E32" stroke-width="4"/>
+        <rect x="86" y="64" width="48" height="22" rx="8" fill="#FFFDF9" stroke="#8C4E32" stroke-width="3"/>
+        <text x="110" y="80" text-anchor="middle" font-size="12" font-weight="800" fill="#8C4E32">TOYS</text>
       </svg>`;
     }
     return `<svg class="zone-art" viewBox="0 0 220 120" xmlns="http://www.w3.org/2000/svg">
-      <path d="M40,28 L180,28 L166,108 L54,108 Z" fill="#5CB8FF" stroke="#2B2338" stroke-width="5" stroke-linejoin="round"/>
-      <rect x="34" y="18" width="152" height="16" rx="8" fill="#8ED0FF" stroke="#2B2338" stroke-width="5"/>
-      <line x1="76" y1="44" x2="82" y2="96" stroke="#2B2338" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
-      <line x1="110" y1="44" x2="110" y2="96" stroke="#2B2338" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
-      <line x1="144" y1="44" x2="138" y2="96" stroke="#2B2338" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+      <path d="M44,28 L176,28 L164,108 L56,108 Z" fill="#89B6D9" stroke="#4D6E8A" stroke-width="4.5" stroke-linejoin="round"/>
+      <rect x="38" y="18" width="144" height="14" rx="7" fill="#A8CCE8" stroke="#4D6E8A" stroke-width="4"/>
+      <line x1="78" y1="44" x2="82" y2="96" stroke="#4D6E8A" stroke-width="3.5" opacity="0.45"/>
+      <line x1="110" y1="44" x2="110" y2="96" stroke="#4D6E8A" stroke-width="3.5" opacity="0.45"/>
+      <line x1="142" y1="44" x2="138" y2="96" stroke="#4D6E8A" stroke-width="3.5" opacity="0.45"/>
     </svg>`;
   }
 
@@ -200,7 +272,7 @@
       const ze = document.createElement("div");
       ze.className = "zone";
       ze.dataset.zone = z.id;
-      ze.innerHTML = `<div class="zone-title">${lang === "ar" ? z.label_ar : z.label_en}</div>${zoneFurnitureSVG(z.id)}<div class="zone-items"></div>`;
+      ze.innerHTML = `<div class="zone-title">${lang === "ar" ? z.label_ar : z.label_en}</div>${zoneFurnitureSVG(z.id, z.label_en)}<div class="zone-items"></div>`;
       ze.ondragover = (e) => { e.preventDefault(); ze.classList.add("over"); };
       ze.ondragleave = () => ze.classList.remove("over");
       ze.ondrop = (e) => { e.preventDefault(); ze.classList.remove("over"); place(lvl.tasks.find((t) => t.id === e.dataTransfer.getData("text/plain")), ze); };
