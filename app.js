@@ -192,6 +192,11 @@
     return completedLevels.has(lvlObj.lvl - 1);
   }
 
+  const LEVEL_SWATCHES = {
+    1: "#8D9482", 2: "#74AEBE", 3: "#C48E9B", 4: "#C2A46C", 5: "#95AC6B",
+    6: "#69A891", 7: "#C49078", 8: "#677299", 9: "#5F9184", 10: "#A382A8"
+  };
+
   function renderLevels() {
     const grid = document.getElementById("levelGrid");
     if (!grid) return;
@@ -214,13 +219,14 @@
         : payLocked ? (lang === "ar" ? "🔒 للآباء" : "🔒 Parents")
         : (lang === "ar" ? "▶ العب" : "▶ PLAY");
       const badgeCls = done ? "badge badge-done" : locked ? "badge badge-lock" : "badge";
+      const swatch = LEVEL_SWATCHES[lvl.lvl] || "#8D9482";
 
       el.innerHTML = `
         <span class="${badgeCls}">${badge}</span>
-        <div class="pack-card-title">${lang === "ar" ? lvl.title_ar : lvl.title_en}</div>
+        <div class="pack-card-title"><span class="pack-card-dot" style="background:${swatch}"></span>${lang === "ar" ? lvl.title_ar : lvl.title_en}</div>
         <div>
           <div class="pack-card-meta">${doneCount} / ${lvl.taskCount} ${lang === "ar" ? "مهمة" : "tasks"}</div>
-          <div class="pack-mini-bar"><span style="width:${pct}%"></span></div>
+          <div class="pack-mini-bar"><span style="width:${pct}%; background:${swatch}"></span></div>
         </div>
       `;
       el.onclick = () => {
@@ -249,6 +255,12 @@
     const lvl = LEVELS.find((x) => x.lvl === activeLvl) || LEVELS[0];
     const stage = document.getElementById("gameStage");
     if (!stage || !lvl) return;
+
+    // Apply unique level visual theme + trigger smooth entrance animation
+    document.body.dataset.theme = `lvl-${lvl.lvl}`;
+    stage.classList.remove("level-enter");
+    void stage.offsetWidth;
+    stage.classList.add("level-enter");
 
     const promptText = lang === "ar"
       ? "اسحب أو اضغط كل عنصر وضعه في مكانه الصحيح!"
@@ -382,7 +394,10 @@
       te.id = "tile-" + t.id;
       te.setAttribute("role", "button");
       const lblText = lang === "ar" ? t.label_ar : t.label_en;
-      te.innerHTML = `<span class="em">${t.emoji}</span><span class="lbl">${lblText}</span>`;
+      const artHTML = typeof window.renderItemArt === "function"
+        ? window.renderItemArt(t.label_en, t.emoji, 68)
+        : `<span class="em">${t.emoji}</span>`;
+      te.innerHTML = `${artHTML}<span class="lbl">${lblText}</span>`;
 
       attachPointerDrag(te, {
         dropSelector: "#zones .zone",
@@ -392,7 +407,7 @@
           trayEl.querySelectorAll(".tile").forEach((x) => x.classList.remove("selected"));
           te.classList.add("selected");
         },
-        ghostHTML: () => `<div class="tile selected" style="width:104px;"><span class="em">${t.emoji}</span><span class="lbl">${lblText}</span></div>`,
+        ghostHTML: () => `<div class="tile selected" style="width:92px;">${artHTML}</div>`,
         onDrop: (zoneEl) => place(t, zoneEl),
         onTap: () => {
           window.LittleOmarSFX?.pickup();

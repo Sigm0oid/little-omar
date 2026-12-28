@@ -55,8 +55,17 @@
 - **Added** [`REVIEW.md`](REVIEW.md): This document.
 
 ## 5. Next-Step Ideas
-1. **Replace emoji sorting tiles with kawaii SVG art** (starting with Levels 1–2: books, toys, clothes) so the entire game shares one cohesive illustration set.
+1. **Replace remaining emoji sorting tiles with kawaii SVG art** (Levels 1–2 & key items are already SVG via `item_art.js`).
 2. **Add more mini-game mechanics** inside the 10-level map: e.g., a "Find the Odd One Out" round and a "Order the Routine" step-sequencer (Wudu / Bedtime).
 3. **Celebration Sticker Book**: Reward every completed level with a collectible kawaii sticker saved in `localStorage`.
 4. **Offline Service Worker**: Add a lightweight `sw.js` for true offline PWA play and faster Android cold start.
 5. **Pre-recorded Voice Assets**: Bundle small warm EN/AR audio clips for core reactions (`yay`, `ohno`, `bismillah`, `alhamdulillah`, `salam`) with Web Speech fallback.
+
+## 6. Round 2 Upgrades (Themes, Big Icons & Borderless Objects)
+Based on owner feedback asking for distinct visuals between levels, icons much larger than text labels, and borderless draggable images:
+- **10 Distinct Level Visual Themes**: Added `body[data-theme="lvl-1"]` through `lvl-10` in [`styles.css`](styles.css) (Olive-Sage, Sky-Mint, Blush-Rose, Honey-Amber, Herb-Pear, Meadow-Teal, Terracotta-Peach, Twilight-Indigo, Emerald-Slate, Royal-Marigold) with smooth `0.55s` background cross-fade, matching swatch dots/progress bars on every level card, and a bouncy `levelEnter` entrance animation on `#gameStage`.
+- **Borderless Floating Draggable Objects**: Removed box borders and white card frames around sorting `.tile` items, `.kawaii-drag` tokens, `.shadow-slot` cutouts, and `.zone` targets — replaced with crisp floating shapes and soft natural drop-shadows + golden glow when selected/hovered.
+- **Icons MUCH Larger Than Labels**: Enlarged sorting artwork to `68px` SVGs (or `56px` floating emoji fallback) paired with compact `11px` labels underneath for visual-first toddler play.
+- **New `item_art.js`**: Added bespoke borderless kawaii SVG illustrations for Level 1 & Level 2 plus core fruits/ethics objects (books, Quran book, toy car, block, teddy, ball, yo-yo, socks, t-shirt, shorts, cap, gloves, train, puzzle, drum, kite, fruits, milk, water, gift, sun, tree, pillow, smile, heart, star, wudu drop), gracefully falling back to giant floating emojis for remaining items.
+- **APK Workflow Updated**: [`.github/workflows/build-and-publish-android.yml`](.github/workflows/build-and-publish-android.yml) now stages `item_art.js` into `www/`.
+- **Preserved**: All 10×10 game mechanics, `TEST_UNLOCK_ALL = true`, `>=48px` buttons, EN/AR RTL toggle, and the exact Arabic Sadaqah Jariyah footer.

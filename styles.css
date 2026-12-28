@@ -34,8 +34,40 @@ body {
   padding: 12px 12px 48px;
   color: var(--white);
   min-height: 100vh;
-  background: linear-gradient(180deg, #8B8F83 0%, #808478 58%, #72766B 100%);
+  background: var(--theme-bg, linear-gradient(180deg, #8B8F83 0%, #808478 58%, #72766B 100%));
+  transition: background 0.55s ease;
   font-family: "Nunito", "Fredoka", "Geeza Pro", "Noto Naskh Arabic", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ---------- 10 Unique Visual Themes (1 per Level — smooth transition!) ---------- */
+body[data-theme="lvl-1"]  { --theme-bg: linear-gradient(180deg, #8D9482 0%, #7D8372 58%, #676D5E 100%); --level-accent: #FFE45E; --stage-tint: rgba(255, 249, 220, 0.14); }
+body[data-theme="lvl-2"]  { --theme-bg: linear-gradient(180deg, #74AEBE 0%, #5F97A8 58%, #4B7D8E 100%); --level-accent: #FFE678; --stage-tint: rgba(220, 246, 255, 0.16); }
+body[data-theme="lvl-3"]  { --theme-bg: linear-gradient(180deg, #C48E9B 0%, #AE7885 58%, #915E6B 100%); --level-accent: #FFF0B3; --stage-tint: rgba(255, 228, 236, 0.16); }
+body[data-theme="lvl-4"]  { --theme-bg: linear-gradient(180deg, #C2A46C 0%, #AD8E56 58%, #8F723F 100%); --level-accent: #FFF6C2; --stage-tint: rgba(255, 248, 214, 0.16); }
+body[data-theme="lvl-5"]  { --theme-bg: linear-gradient(180deg, #95AC6B 0%, #7F9657 58%, #667B43 100%); --level-accent: #FFE875; --stage-tint: rgba(235, 250, 212, 0.16); }
+body[data-theme="lvl-6"]  { --theme-bg: linear-gradient(180deg, #69A891 0%, #54917B 58%, #3F7663 100%); --level-accent: #FFF199; --stage-tint: rgba(212, 247, 233, 0.15); }
+body[data-theme="lvl-7"]  { --theme-bg: linear-gradient(180deg, #C49078 0%, #AE7A63 58%, #91614C 100%); --level-accent: #FFF2B8; --stage-tint: rgba(255, 236, 224, 0.16); }
+body[data-theme="lvl-8"]  { --theme-bg: linear-gradient(180deg, #677299 0%, #535D82 58%, #3D4669 100%); --level-accent: #FFE680; --stage-tint: rgba(220, 228, 255, 0.14); }
+body[data-theme="lvl-9"]  { --theme-bg: linear-gradient(180deg, #5F9184 0%, #4C7B6F 58%, #386257 100%); --level-accent: #FFEAA0; --stage-tint: rgba(216, 245, 236, 0.15); }
+body[data-theme="lvl-10"] { --theme-bg: linear-gradient(180deg, #A382A8 0%, #8C6B91 58%, #705275 100%); --level-accent: #FFE45E; --stage-tint: rgba(247, 228, 252, 0.16); }
+
+/* Animated level switch entrance */
+.level-enter {
+  animation: levelEnter 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes levelEnter {
+  0% { opacity: 0.92; transform: translateY(14px) scale(0.96); }
+  65% { opacity: 1; transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.pack-card-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-inline-end: 5px;
+  vertical-align: middle;
 }
 
 .app {
@@ -282,12 +314,11 @@ body {
   transition: width 0.25s ease;
 }
 
-/* ---------- Kawaii Shadow Matching Board ---------- */
+/* ---------- Kawaii Shadow Matching Board (Borderless Floating Cutouts!) ---------- */
 .shadow-board {
-  background: var(--sage-bg);
-  border-radius: 22px;
-  padding: 12px 8px;
-  border: 2.5px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 14px 8px;
   margin: 10px 0 4px;
 }
 
@@ -318,15 +349,18 @@ body {
 
 .kawaii-drag {
   cursor: grab;
-  padding: 6px;
+  padding: 4px;
   border-radius: 20px;
-  min-width: 72px;
-  min-height: 72px;
+  min-width: 78px;
+  min-height: 78px;
+  background: transparent;
+  border: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  transition: transform 0.16s ease, background 0.16s ease, opacity 0.2s ease;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.2));
+  transition: transform 0.16s ease, filter 0.16s ease, opacity 0.2s ease;
   touch-action: none;
   text-align: center;
 }
@@ -337,31 +371,32 @@ body {
   height: auto;
 }
 
-.kawaii-drag:hover { transform: scale(1.07); }
+.kawaii-drag:hover { transform: scale(1.1) translateY(-2px); }
 .kawaii-drag.selected {
-  background: rgba(255, 228, 94, 0.38);
-  box-shadow: 0 0 0 3px var(--yellow);
-  transform: scale(1.08);
+  transform: scale(1.14);
+  filter: drop-shadow(0 0 12px rgba(255, 228, 94, 0.95)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.22));
 }
 .kawaii-drag.matched-src {
-  opacity: 0.28;
+  opacity: 0.25;
   cursor: default;
   pointer-events: none;
 }
 
 .shadow-slot {
-  padding: 6px;
+  padding: 4px;
   border-radius: 20px;
-  min-width: 72px;
-  min-height: 72px;
+  min-width: 78px;
+  min-height: 78px;
+  background: transparent;
+  border: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   text-align: center;
-  transition: transform 0.16s ease, filter 0.16s ease, border-color 0.16s ease;
-  border: 2.5px dashed transparent;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.16));
+  transition: transform 0.16s ease, filter 0.16s ease;
 }
 
 .shadow-slot svg {
@@ -371,10 +406,8 @@ body {
 }
 
 .shadow-slot.over {
-  transform: scale(1.08);
-  border-color: var(--yellow);
-  background: rgba(255, 228, 94, 0.2);
-  filter: drop-shadow(0 0 10px rgba(255, 228, 94, 0.9));
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 14px rgba(255, 228, 94, 0.98));
 }
 
 .shadow-slot.matched {
@@ -391,11 +424,10 @@ body {
 
 /* ---------- Sorting Stage ---------- */
 .room-stage {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
-  border: 2px solid rgba(255, 255, 255, 0.42);
-  border-radius: 22px;
+  background: var(--stage-tint, linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%));
+  border-radius: 24px;
   padding: 10px;
-  margin: 10px 0;
+  margin: 10px 0 14px;
   position: relative;
   overflow: hidden;
 }
@@ -421,27 +453,28 @@ body {
 
 .zone {
   min-width: 0;
-  min-height: 160px;
-  border: 2.5px dashed rgba(255, 255, 255, 0.62);
-  border-radius: 20px;
-  padding: 12px 6px 10px;
-  background: rgba(255, 255, 255, 0.14);
+  min-height: 174px;
+  border: none;
+  border-radius: 22px;
+  padding: 10px 6px 12px;
+  background: rgba(255, 255, 255, 0.12);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   cursor: pointer;
-  transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+  transition: transform 0.16s ease, background 0.16s ease, filter 0.16s ease;
 }
 
 .zone-art {
   width: 100%;
-  max-width: 190px;
-  height: 108px;
+  max-width: 210px;
+  height: 122px;
   display: block;
   margin: 0 auto 4px;
   pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.18));
 }
 
 .zone-items {
@@ -454,10 +487,9 @@ body {
 }
 
 .zone.over {
-  transform: scale(1.03);
+  transform: scale(1.05);
   background: rgba(255, 228, 94, 0.28);
-  border-color: var(--yellow);
-  border-style: solid;
+  filter: drop-shadow(0 0 12px rgba(255, 228, 94, 0.85));
 }
 
 .zone-title {
@@ -472,28 +504,30 @@ body {
   line-height: 1.2;
 }
 
-/* ---------- Kawaii Pastel Item Tray ---------- */
+/* ---------- Borderless Floating Draggable Objects (BIG Icon >> small label) ---------- */
 .tray {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 6px;
+  margin-top: 12px;
+  justify-items: center;
 }
 
 @media (min-width: 480px) {
   .tray {
-    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 
 .tile {
   min-width: 0;
-  min-height: 82px;
-  padding: 10px 6px;
+  width: 100%;
+  min-height: 98px;
+  padding: 6px 2px;
   border-radius: 22px;
-  border: 2.5px solid #FFFFFF;
-  background: #FFFDF8;
-  color: var(--ink);
+  border: none;
+  background: transparent;
+  color: #FFFFFF;
   text-align: center;
   cursor: grab;
   touch-action: none;
@@ -501,39 +535,47 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.13);
-  transition: transform 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.24));
+  transition: transform 0.14s ease, filter 0.14s ease, opacity 0.16s ease;
 }
 
-.tile:nth-child(4n+1) { background: #FFF8E1; }
-.tile:nth-child(4n+2) { background: #F0F8FF; }
-.tile:nth-child(4n+3) { background: #FFF0F3; }
-.tile:nth-child(4n+4) { background: #F3FAE8; }
+.tile:hover {
+  transform: translateY(-4px) scale(1.08);
+}
 
-.tile:hover { transform: translateY(-2px); }
 .tile.selected {
-  background: var(--yellow);
-  transform: scale(1.05);
-  box-shadow: 0 0 0 3px #FFFFFF, 0 5px 0 rgba(0, 0, 0, 0.16);
+  transform: scale(1.16);
+  filter: drop-shadow(0 0 12px rgba(255, 228, 94, 0.98)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.26));
 }
+
 .tile.dragging-source {
-  opacity: 0.35;
+  opacity: 0.28;
+}
+
+.tile .item-svg {
+  width: 68px;
+  height: 68px;
+  display: block;
+  pointer-events: none;
 }
 
 .tile .em {
-  font-size: 36px;
+  font-size: 56px;
   display: block;
-  line-height: 1.08;
+  line-height: 1.05;
   pointer-events: none;
 }
 
 .tile .lbl {
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 800;
   margin-top: 4px;
   display: block;
   pointer-events: none;
+  line-height: 1.15;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.42);
   overflow-wrap: break-word;
+  opacity: 0.94;
 }
 
 .placed-chip {
