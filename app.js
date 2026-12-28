@@ -3,11 +3,8 @@
   const TOTAL_TASKS = LEVELS.reduce((sum, l) => sum + l.taskCount, 0) || 100;
   const DONE_KEY = "little_omar_completed_levels_v1";
   const TASKS_DONE_KEY = "little_omar_completed_tasks_v1";
-  const UNLOCK_KEY = "little_omar_subscribed_v1";
-  const TEST_UNLOCK_ALL = true; // All 10 levels (100 tasks) unlocked for testing
 
   let lang = "en";
-  let subscribed = TEST_UNLOCK_ALL || localStorage.getItem(UNLOCK_KEY) === "true";
   let completedLevels = new Set(safeJSON(localStorage.getItem(DONE_KEY), []));
   let completedTasks = new Set(safeJSON(localStorage.getItem(TASKS_DONE_KEY), []));
   let stars = parseInt(localStorage.getItem("little_omar_stars") || "0", 10) || 0;
@@ -47,15 +44,15 @@
     document.getElementById("levelsHeading").textContent = lang === "ar"
       ? `${LEVELS.length} مستويات • ${TOTAL_TASKS} مهمة`
       : `${LEVELS.length} Levels • ${TOTAL_TASKS} Tasks`;
-    const note = document.getElementById("testModeNote");
-    if (note) {
-      note.textContent = TEST_UNLOCK_ALL
-        ? (lang === "ar" ? "مفتوحة للاختبار" : "All unlocked (test)")
-        : (lang === "ar" ? "أكمل كل مستوى لفتح التالي" : "Finish each level to unlock next");
-    }
     document.getElementById("subOpenBtn").textContent = lang === "ar" ? "الآباء" : "Parents";
     document.getElementById("langBtn").textContent = lang === "ar" ? "EN" : "العربية";
     document.getElementById("parentTitle").textContent = lang === "ar" ? "منطقة الآباء 🔒" : "Parent Zone 🔒";
+    const fn = document.getElementById("freeNotice");
+    if (fn) {
+      fn.textContent = lang === "ar"
+        ? "تطبيق عمر الصغير مجاني بالكامل صدقة جارية — بدون إعلانات أو اشتراكات."
+        : "Little Omar is 100% free as a Sadaqah Jariyah — no ads, no subscriptions, no paid tiers.";
+    }
   }
 
   function chime(ok = true) {
@@ -187,9 +184,8 @@
     el.addEventListener("pointercancel", () => cleanup());
   }
 
-  function isLevelUnlocked(lvlObj) {
-    if (TEST_UNLOCK_ALL || lvlObj.lvl === 1) return true;
-    return completedLevels.has(lvlObj.lvl - 1);
+  function isLevelUnlocked() {
+    return true; // App is 100% free; all levels available to families.
   }
 
   const LEVEL_SWATCHES = {
@@ -204,7 +200,7 @@
     LEVELS.forEach((lvl) => {
       const done = completedLevels.has(lvl.lvl);
       const progOk = isLevelUnlocked(lvl);
-      const payLocked = !TEST_UNLOCK_ALL && !lvl.free && !subscribed;
+      const payLocked = false;
       const doneCount = lvl.tasks.filter((t) => completedTasks.has(t.id)).length;
       const pct = Math.round((doneCount / lvl.taskCount) * 100);
       const locked = !progOk || payLocked;
@@ -327,11 +323,6 @@
           nextBtn.textContent = lang === "ar" ? `ابدأ المستوى ${lvl.lvl + 1} ←` : `Start Level ${lvl.lvl + 1} →`;
           nextBtn.classList.remove("hidden");
           nextBtn.onclick = () => {
-            const nxt = LEVELS.find((x) => x.lvl === lvl.lvl + 1);
-            if (nxt && !TEST_UNLOCK_ALL && !nxt.free && !subscribed) {
-              openParentGate();
-              return;
-            }
             window.LittleOmarSFX?.click();
             activeLvl = lvl.lvl + 1;
             selectedTileId = null;
@@ -585,16 +576,6 @@
         err.classList.remove("hidden");
       }
     };
-    document.querySelectorAll(".unlock-btn").forEach((b) => {
-      b.onclick = () => {
-        subscribed = true;
-        localStorage.setItem(UNLOCK_KEY, "true");
-        document.getElementById("parentModal").classList.add("hidden");
-        chime(true);
-        showToast(lang === "ar" ? "تم فتح جميع المستويات!" : "All levels unlocked!");
-        renderLevels();
-      };
-    });
     const resetAllBtn = document.getElementById("resetAllBtn");
     if (resetAllBtn) {
       resetAllBtn.onclick = () => {
