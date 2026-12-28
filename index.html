@@ -51,7 +51,14 @@
         <h2 id="parentTitle" style="margin:0;">Parent Zone 🔒</h2>
         <button id="closeModalBtn" type="button" class="btn btn-icon" aria-label="Close">✕</button>
       </div>
-      <div id="gateStep">
+      <div id="holdStep">
+        <p id="holdPrompt" style="font-size:14px; margin-top:0;">For grown-ups: press and hold the button for 3 seconds.</p>
+        <button id="holdGateBtn" type="button" class="btn btn-gold hold-btn">
+          <span id="holdBtnLabel">Hold 3s</span>
+          <span class="hold-bar" id="holdBar"></span>
+        </button>
+      </div>
+      <div id="gateStep" class="hidden">
         <p id="gatePrompt">Quick check for grown-ups! What is <strong id="gateQuestion"></strong></p>
         <div class="gate-row">
           <input id="gateInput" type="number" inputmode="numeric" class="gate-input" aria-label="Answer" />
