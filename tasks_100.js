@@ -72,10 +72,10 @@ window.LITTLE_OMAR_LEVELS = (function () {
       ],
       items: [
         ["🍌", "Banana", "موزة", "shelf"], ["🍂", "Dry Leaf", "ورقة جافة", "toybox"],
-        ["🍊", "Orange", "برتقالة", "shelf"], ["🧻", "Used Napkin", "منديل", "toybox"],
+        ["🍊", "Orange", "برتقالة", "shelf"], ["🍎", "Apple Core", "لبّ تفاحة", "toybox"],
         ["🍇", "Grapes", "عنب", "shelf"], ["🥚", "Eggshell", "قشر بيض", "toybox"],
-        ["🍓", "Berry", "فراولة", "shelf"], ["📦", "Empty Box", "علبة فارغة", "toybox"],
-        ["🍑", "Peach", "خوخ", "shelf"], ["🥤", "Old Cup", "كوب فارغ", "toybox"]
+        ["🍓", "Berry", "فراولة", "shelf"], ["🍊", "Orange Peel", "قشر برتقال", "toybox"],
+        ["🍑", "Peach", "خوخ", "shelf"], ["🍌", "Banana Peel", "قشر موز", "toybox"]
       ]
     },
     {
