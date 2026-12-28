@@ -23,8 +23,8 @@
 
   function chime(ok = true) {
     if (!window.LittleOmarSFX) return;
-    if (ok) window.LittleOmarSFX.success();
-    else window.LittleOmarSFX.wrong();
+    if (ok) window.LittleOmarSFX.success(lang);
+    else window.LittleOmarSFX.wrong(lang);
   }
   function launchConfetti() {
     const colors = ["#FF7A59", "#FFD447", "#42C98A", "#3EA6FF", "#9B72FF", "#FF6B9D"];
@@ -222,7 +222,7 @@
       stage.querySelector("#lvlProgress").textContent = `${doneNow} / ${lvl.taskCount}`;
       if (doneNow >= lvl.taskCount) {
         if (!completedLevels.has(lvl.lvl)) {
-          window.LittleOmarSFX?.levelUp();
+          window.LittleOmarSFX?.levelUp(lang);
           launchConfetti();
         }
         completedLevels.add(lvl.lvl);
@@ -305,6 +305,99 @@
     checkWin();
   }
 
+  // ---------- KAWAII SHADOW / SILHOUETTE MATCHING BOARD (Inspired by Reference Photo) ----------
+  let shadowSetIdx = 0;
+  function renderShadowGame() {
+    const mount = document.getElementById("shadowStage");
+    if (!mount || !window.KAWAII_SHADOW_SETS) return;
+    const set = window.KAWAII_SHADOW_SETS[shadowSetIdx % window.KAWAII_SHADOW_SETS.length];
+    const shuffled = [...set.keys].sort(() => Math.random() - 0.5);
+    const matched = new Set();
+    let pickedKey = null;
+
+    mount.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+        <div>
+          <span class="badge">✨ ${lang === "ar" ? "لعبة الظلال" : "SHADOW MATCH"}</span>
+          <h2 style="margin:6px 0 2px; font-size:22px; color:#FFFFFF;">${lang === "ar" ? set.title_ar : set.title_en}</h2>
+        </div>
+        <button id="switchShadowBtn" type="button" class="btn btn-gold">${lang === "ar" ? "🔄 تبديل الأشكال" : "🔄 Next Shapes"}</button>
+      </div>
+      <div class="shadow-board">
+        <div class="kawaii-row" id="kawaiiTop"></div>
+        <div class="white-divider"></div>
+        <div class="kawaii-row" id="shadowBottom"></div>
+      </div>
+      <div id="shadowWin" class="win-banner hidden"></div>
+    `;
+
+    mount.querySelector("#switchShadowBtn").onclick = () => {
+      window.LittleOmarSFX?.click();
+      shadowSetIdx = (shadowSetIdx + 1) % window.KAWAII_SHADOW_SETS.length;
+      renderShadowGame();
+    };
+
+    const topEl = mount.querySelector("#kawaiiTop");
+    const botEl = mount.querySelector("#shadowBottom");
+
+    function attemptMatch(key, slotEl) {
+      if (!key || matched.has(slotEl.dataset.key)) return;
+      if (key === slotEl.dataset.key) {
+        matched.add(key);
+        slotEl.classList.add("matched");
+        slotEl.innerHTML = window.renderKawaiiSVG(key, false, 102) + `<div style="font-size:12px; font-weight:800; color:#FFF;">${window.getKawaiiLabel(key, lang)} ✓</div>`;
+        const srcEl = topEl.querySelector(`[data-src="${key}"]`);
+        if (srcEl) srcEl.style.opacity = "0.35";
+        pickedKey = null;
+        if (matched.size === set.keys.length) {
+          window.LittleOmarSFX?.levelUp(lang);
+          launchConfetti();
+          const wb = mount.querySelector("#shadowWin");
+          wb.textContent = lang === "ar" ? "يا سلام! طابقت جميع الظلال بنجاح! 🎉" : "Yay! You matched every shadow! 🎉";
+          wb.classList.remove("hidden");
+        } else {
+          window.LittleOmarSFX?.success(lang);
+        }
+      } else {
+        window.LittleOmarSFX?.wrong(lang);
+        slotEl.classList.add("wobble");
+        setTimeout(() => slotEl.classList.remove("wobble"), 360);
+      }
+    }
+
+    set.keys.forEach((k) => {
+      const d = document.createElement("div");
+      d.className = "kawaii-drag";
+      d.draggable = true;
+      d.dataset.src = k;
+      d.innerHTML = window.renderKawaiiSVG(k, false, 98);
+      d.ondragstart = (e) => { window.LittleOmarSFX?.pickup(); e.dataTransfer.setData("text/plain", k); };
+      d.onclick = () => {
+        if (matched.has(k)) return;
+        window.LittleOmarSFX?.pickup();
+        topEl.querySelectorAll(".kawaii-drag").forEach((x) => x.classList.remove("selected"));
+        pickedKey = k;
+        d.classList.add("selected");
+      };
+      topEl.appendChild(d);
+    });
+
+    shuffled.forEach((k) => {
+      const s = document.createElement("div");
+      s.className = "shadow-slot";
+      s.dataset.key = k;
+      s.innerHTML = window.renderKawaiiSVG(k, true, 98);
+      s.ondragover = (e) => { e.preventDefault(); s.classList.add("over"); };
+      s.ondragleave = () => s.classList.remove("over");
+      s.ondrop = (e) => {
+        e.preventDefault(); s.classList.remove("over");
+        attemptMatch(e.dataTransfer.getData("text/plain"), s);
+      };
+      s.onclick = () => attemptMatch(pickedKey, s);
+      botEl.appendChild(s);
+    });
+  }
+
   let gateAnswer = 7;
   function openParentGate() {
     const x = 3 + Math.floor(Math.random() * 5), y = 2 + Math.floor(Math.random() * 4);
@@ -329,7 +422,7 @@
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
       document.body.classList.toggle("rtl", lang === "ar");
       document.getElementById("langBtn").textContent = lang === "ar" ? "EN" : "العربية";
-      renderLevels(); renderGame();
+      renderLevels(); renderGame(); renderShadowGame();
     };
     document.getElementById("subOpenBtn").onclick = openParentGate;
     document.getElementById("closeModalBtn").onclick = () => document.getElementById("parentModal").classList.add("hidden");
@@ -350,5 +443,6 @@
     });
     renderLevels();
     renderGame();
+    renderShadowGame();
   });
 })();
