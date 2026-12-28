@@ -128,7 +128,7 @@ window.LITTLE_OMAR_LEVELS = (function () {
       type: "sort", free: false,
       zones: [
         { id: "shelf", label_en: "🕌 Ready for Salah", label_ar: "🕌 مستعد للصلاة" },
-        { id: "laundry", label_en: "🧺 Clean First", label_ar: "🧺 نظّف أولاً" }
+        { id: "laundry", label_en: "🧼 Clean First", label_ar: "🧼 نظّف أولاً" }
       ],
       items: [
         ["🧼", "Make Wudu", "الوضوء", "shelf"], ["🥾", "Muddy Shoes", "حذاء متسخ", "laundry"],

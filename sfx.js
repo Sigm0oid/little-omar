@@ -118,6 +118,10 @@
       sparkleNoise(0.32, 0.50, 0.18);
       sparkleNoise(0.62, 0.55, 0.16);
       speak(lang === "ar" ? "يا سلام! أنهيت المستوى وفتحت المستوى التالي!" : "Yay! Hooray! Level complete!", lang);
+    },
+    say(text, lang = "en") {
+      if (!text) return;
+      speak(text, lang);
     }
   };
 })();

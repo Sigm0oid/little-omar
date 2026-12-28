@@ -112,12 +112,68 @@
         ${kawaiiFace(60, 76, 0.85)}
       `,
       silhouette: `<path d="M60,16 Q96,58 92,80 A32,32 0 0,1 28,80 Q24,58 60,16 Z" fill="#FFFFFF"/>`
+    },
+    flower: {
+      en: "Flower", ar: "زهرة",
+      full: `
+        <g fill="#F7A8B8">
+          <circle cx="60" cy="30" r="20"/><circle cx="88" cy="50" r="20"/>
+          <circle cx="78" cy="84" r="20"/><circle cx="42" cy="84" r="20"/>
+          <circle cx="32" cy="50" r="20"/>
+        </g>
+        <circle cx="60" cy="60" r="22" fill="#FFE45E"/>
+        ${kawaiiFace(60, 62, 0.72)}
+      `,
+      silhouette: `
+        <g fill="#FFFFFF">
+          <circle cx="60" cy="30" r="20"/><circle cx="88" cy="50" r="20"/>
+          <circle cx="78" cy="84" r="20"/><circle cx="42" cy="84" r="20"/>
+          <circle cx="32" cy="50" r="20"/><circle cx="60" cy="60" r="24"/>
+        </g>
+      `
+    },
+    cloud: {
+      en: "Cloud", ar: "سحابة",
+      full: `
+        <path d="M26,84 Q10,84 12,64 Q14,46 34,48 Q40,22 66,26 Q86,18 96,42 Q112,48 108,68 Q106,84 88,84 Z" fill="#E8F6FD"/>
+        ${kawaiiFace(60, 60, 0.86)}
+      `,
+      silhouette: `<path d="M26,84 Q10,84 12,64 Q14,46 34,48 Q40,22 66,26 Q86,18 96,42 Q112,48 108,68 Q106,84 88,84 Z" fill="#FFFFFF"/>`
+    },
+    leaf: {
+      en: "Leaf", ar: "ورقة شجر",
+      full: `
+        <path d="M60,104 Q56,96 58,86" stroke="#6B7E32" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M60,14 C96,26 104,72 60,96 C16,72 24,26 60,14 Z" fill="#A6C455"/>
+        <path d="M60,26 L60,90" stroke="#C8E08A" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+        ${kawaiiFace(60, 60, 0.8)}
+      `,
+      silhouette: `
+        <path d="M60,104 Q56,96 58,86" stroke="#FFFFFF" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+        <path d="M60,14 C96,26 104,72 60,96 C16,72 24,26 60,14 Z" fill="#FFFFFF"/>
+      `
+    },
+    mushroom: {
+      en: "Mushroom", ar: "فطر",
+      full: `
+        <rect x="42" y="60" width="36" height="40" rx="14" fill="#FFF3DC"/>
+        <path d="M16,66 Q16,18 60,18 Q104,18 104,66 Z" fill="#F28482"/>
+        <circle cx="38" cy="44" r="7" fill="#FFFFFF" opacity="0.88"/>
+        <circle cx="72" cy="34" r="8" fill="#FFFFFF" opacity="0.88"/>
+        <circle cx="88" cy="52" r="5" fill="#FFFFFF" opacity="0.88"/>
+        ${kawaiiFace(60, 80, 0.68)}
+      `,
+      silhouette: `
+        <rect x="42" y="60" width="36" height="40" rx="14" fill="#FFFFFF"/>
+        <path d="M16,66 Q16,18 60,18 Q104,18 104,66 Z" fill="#FFFFFF"/>
+      `
     }
   };
 
   window.KAWAII_SHADOW_SETS = [
     { id: "fruits", keys: ["pineapple", "apple", "banana", "orange"], title_en: "Match Fruits to Shadows!", title_ar: "طابق الفواكه بظلالها!" },
-    { id: "sky", keys: ["crescent", "star", "heart", "drop"], title_en: "Match Shapes to Shadows!", title_ar: "طابق الأشكال بظلالها!" }
+    { id: "sky", keys: ["crescent", "star", "heart", "drop"], title_en: "Match Shapes to Shadows!", title_ar: "طابق الأشكال بظلالها!" },
+    { id: "garden", keys: ["flower", "cloud", "leaf", "mushroom"], title_en: "Match Garden to Shadows!", title_ar: "طابق الحديقة بظلالها!" }
   ];
 
   window.renderKawaiiSVG = function (key, isSilhouette = false, size = 104) {

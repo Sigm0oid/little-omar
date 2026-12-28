@@ -2,64 +2,78 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Little Omar — 100 Tasks (Ages 2–5)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#868A7F" />
+  <title>Little Omar — 100+ Tasks (Ages 2–5)</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div class="app">
     <header class="topbar">
-      <div>
-        <strong style="font-size:20px;">Little Omar</strong>
-        <span class="badge">Ages 2–5 • 100 Tasks</span>
+      <div class="brand">
+        <strong class="brand-title">Little Omar</strong>
+        <span class="badge" id="ageBadge">Ages 2–5</span>
       </div>
-      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <div class="topbar-actions">
         <span id="progressPill" class="badge">0 / 100</span>
         <span id="starPill" class="badge">⭐ 0</span>
-        <button id="soundBtn" type="button" class="btn" title="Toggle Sound">🔊</button>
-        <a class="btn" href="designs.html" title="Compare 3 Designs">🎨 Designs</a>
-        <button id="langBtn" class="btn btn-gold">العربية</button>
-        <button id="subOpenBtn" class="btn btn-crimson">Parents</button>
+        <button id="soundBtn" type="button" class="btn btn-icon" aria-label="Toggle sound" title="Toggle Sound">🔊</button>
+        <a class="btn btn-icon" href="designs.html" aria-label="Compare designs" title="Compare 3 Designs">🎨</a>
+        <button id="langBtn" type="button" class="btn btn-gold">العربية</button>
+        <button id="subOpenBtn" type="button" class="btn btn-crimson">Parents</button>
       </div>
     </header>
 
-    <section class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <h2 style="margin:0; font-size:20px;">10 Levels • 100 Tasks (All Unlocked for Testing)</h2>
+    <div class="global-progress" aria-label="Overall progress">
+      <div class="global-progress-fill" id="globalProgressFill"></div>
+    </div>
+
+    <section class="card" id="levelsSection">
+      <div class="section-head">
+        <h2 id="levelsHeading" class="section-title">10 Levels • 100 Tasks</h2>
+        <span id="testModeNote" class="badge badge-soft">All unlocked (test)</span>
       </div>
       <div id="levelGrid" class="pack-grid"></div>
     </section>
 
     <section id="shadowStage" class="card"></section>
     <section id="gameStage" class="card"></section>
-    <footer dir="rtl" style="margin-top:10px; text-align:center; padding:12px 16px; border-radius:20px; background:#FFFDF7; border:3px solid #2B2338; font-family:'Geeza Pro','Noto Naskh Arabic',serif; font-size:15px; font-weight:700; color:#2B2338;">
+
+    <footer dir="rtl" class="site-footer">
       هذا العمل صدقة جارية على روح والدي محمد وملاكي الصغير عمر 🤲
     </footer>
   </div>
 
-  <div id="parentModal" class="modal-bg hidden">
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <div id="parentModal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="parentTitle">
     <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2 style="margin:0;">Parent Zone 🔒</h2>
-        <button id="closeModalBtn" class="btn">✕</button>
+      <div class="modal-head">
+        <h2 id="parentTitle" style="margin:0;">Parent Zone 🔒</h2>
+        <button id="closeModalBtn" type="button" class="btn btn-icon" aria-label="Close">✕</button>
       </div>
       <div id="gateStep">
-        <p>Quick check for grown-ups! What is <strong id="gateQuestion"></strong></p>
-        <div style="display:flex; gap:8px;">
-          <input id="gateInput" type="number" style="flex:1; padding:10px; border:3px solid #2B2338; border-radius:12px; font-size:18px; font-weight:800;" />
-          <button id="gateCheckBtn" class="btn btn-gold">Enter</button>
+        <p id="gatePrompt">Quick check for grown-ups! What is <strong id="gateQuestion"></strong></p>
+        <div class="gate-row">
+          <input id="gateInput" type="number" inputmode="numeric" class="gate-input" aria-label="Answer" />
+          <button id="gateCheckBtn" type="button" class="btn btn-gold">Enter</button>
         </div>
+        <p id="gateError" class="gate-error hidden"></p>
       </div>
       <div id="subStep" class="hidden">
         <p style="font-size:14px; margin-top:0;">Unlock all 10 levels (100 tasks) &amp; monthly packs! (MVP demo unlock; ready for Google Play Billing.)</p>
         <div class="tier">
           <div><strong>Monthly Pass</strong><div style="font-size:12px;">All 100 tasks + monthly packs</div></div>
-          <button class="btn btn-gold unlock-btn">$2.99/mo</button>
+          <button type="button" class="btn btn-gold unlock-btn">$2.99/mo</button>
         </div>
         <div class="tier">
           <div><strong>Yearly Family Plan</strong><div style="font-size:12px;">Save 30% • Sadaqah Jariyah</div></div>
-          <button class="btn btn-crimson unlock-btn">$24.99/yr</button>
+          <button type="button" class="btn btn-crimson unlock-btn">$24.99/yr</button>
+        </div>
+        <div class="tier tier-reset">
+          <div><strong>Reset Progress</strong><div style="font-size:12px;">Clear all stars &amp; completed levels</div></div>
+          <button id="resetAllBtn" type="button" class="btn">Reset</button>
         </div>
       </div>
     </div>
@@ -67,6 +81,7 @@
 
   <script src="sfx.js"></script>
   <script src="shadow_art.js"></script>
+  <script src="zone_art.js"></script>
   <script src="tasks_100.js"></script>
   <script src="app.js"></script>
 </body>
