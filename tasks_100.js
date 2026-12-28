@@ -12,7 +12,7 @@ window.LITTLE_OMAR_LEVELS = (function () {
       ],
       items: [
         ["📘", "Story Book", "قصة", "shelf"], ["🚗", "Toy Car", "سيارة", "toybox"],
-        ["📗", "Quran Book", "قرآن", "shelf"], ["🧱", "Block", "مكعب", "toybox"],
+        ["📗", "Nature Book", "كتاب الطبيعة", "shelf"], ["🧱", "Block", "مكعب", "toybox"],
         ["📙", "Color Book", "تلوين", "shelf"], ["🧸", "Teddy", "دبدوب", "toybox"],
         ["📕", "ABC Book", "حروف", "shelf"], ["⚽", "Ball", "كرة", "toybox"],
         ["📓", "Notebook", "دفتر", "shelf"], ["🪀", "Yo-Yo", "يويو", "toybox"]
