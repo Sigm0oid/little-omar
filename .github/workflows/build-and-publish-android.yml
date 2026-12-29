@@ -32,6 +32,29 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
+      - name: Set minSdkVersion 24 (Play automatic protection) & bump versionCode
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          vars_file = Path("android/variables.gradle")
+          if vars_file.exists():
+              txt = vars_file.read_text(encoding="utf-8")
+              txt = re.sub(r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", txt)
+              vars_file.write_text(txt, encoding="utf-8")
+              print("Updated android/variables.gradle -> minSdkVersion = 24")
+
+          gradle_file = Path("android/app/build.gradle")
+          if gradle_file.exists():
+              txt = gradle_file.read_text(encoding="utf-8")
+              txt = re.sub(r"minSdkVersion\s+\d+", "minSdkVersion 24", txt)
+              txt = re.sub(r"versionCode\s+\d+", "versionCode 2", txt)
+              txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.0.1"', txt)
+              gradle_file.write_text(txt, encoding="utf-8")
+              print("Updated android/app/build.gradle -> minSdkVersion 24, versionCode 2 (1.0.1)")
+          PY
+
       - name: Configure PKCS12 release signing (when secrets exist)
         id: signing
         env:
