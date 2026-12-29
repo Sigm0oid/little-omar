@@ -32,9 +32,14 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
-      - name: Set minSdkVersion 24 (Play automatic protection) & bump versionCode
+      - name: Set SDK versions (min 24, compile/target 36) & auto versionCode
         run: |
+          if [ -n "$ANDROID_HOME" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" || true
+          fi
           python3 - <<'PY'
+          import os
           import re
           from pathlib import Path
 
@@ -42,21 +47,24 @@ jobs:
           if vars_file.exists():
               txt = vars_file.read_text(encoding="utf-8")
               txt = re.sub(r"minSdkVersion\s*=\s*\d+", "minSdkVersion = 24", txt)
+              txt = re.sub(r"compileSdkVersion\s*=\s*\d+", "compileSdkVersion = 36", txt)
+              txt = re.sub(r"targetSdkVersion\s*=\s*\d+", "targetSdkVersion = 36", txt)
               vars_file.write_text(txt, encoding="utf-8")
-              print("Updated android/variables.gradle -> minSdkVersion = 24")
+              print("Updated android/variables.gradle -> minSdk 24, compileSdk 36, targetSdk 36")
 
           gradle_file = Path("android/app/build.gradle")
           if gradle_file.exists():
-              import os
               run_num = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
               vc = 10 + run_num
               vn = f"1.0.{run_num}"
               txt = gradle_file.read_text(encoding="utf-8")
               txt = re.sub(r"minSdkVersion\s+\d+", "minSdkVersion 24", txt)
+              txt = re.sub(r"compileSdk(?:Version)?\s+\d+", "compileSdk 36", txt)
+              txt = re.sub(r"targetSdkVersion\s+\d+", "targetSdkVersion 36", txt)
               txt = re.sub(r"versionCode\s+\d+", f"versionCode {vc}", txt)
               txt = re.sub(r'versionName\s+"[^"]+"', f'versionName "{vn}"', txt)
               gradle_file.write_text(txt, encoding="utf-8")
-              print(f"Updated android/app/build.gradle -> minSdkVersion 24, versionCode {vc} ({vn})")
+              print(f"Updated android/app/build.gradle -> minSdk 24, compile/target 36, versionCode {vc} ({vn})")
           PY
 
       - name: Configure PKCS12 release signing (when secrets exist)
