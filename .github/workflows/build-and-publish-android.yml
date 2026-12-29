@@ -1,4 +1,4 @@
-name: Build Little Omar v1 APK
+name: Build Little Omar Android (Debug APK + Signed Release AAB)
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-apk:
+  build-android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,7 +24,7 @@ jobs:
       - name: Stage web assets into www/ for Capacitor
         run: |
           rm -rf www && mkdir -p www
-          cp index.html styles.css app.js sfx.js shadow_art.js zone_art.js item_art.js tasks_100.js designs.html manifest.json www/
+          cp index.html styles.css app.js sfx.js shadow_art.js zone_art.js item_art.js tasks_100.js manifest.json privacy.html www/
 
       - name: Install Capacitor & create Android project
         run: |
@@ -32,13 +32,81 @@ jobs:
           if [ ! -d android ]; then npx cap add android; fi
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: Configure PKCS12 release signing (when secrets exist)
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.p12
+            cat <<EOF > android/keystore.properties
+          storeFile=upload-keystore.p12
+          storePassword=$ANDROID_KEYSTORE_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          keyPassword=$ANDROID_KEY_PASSWORD
+          EOF
+            python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          txt = p.read_text(encoding="utf-8")
+          signing_block = """
+          def keystorePropsFile = rootProject.file("keystore.properties")
+          def keystoreProps = new Properties()
+          if (keystorePropsFile.exists()) {
+              keystoreProps.load(new FileInputStream(keystorePropsFile))
+          }
+          """
+          if "keystore.properties" not in txt:
+              txt = signing_block + txt
+          if "signingConfigs {" not in txt:
+              anchor = "buildTypes {"
+              cfg = """signingConfigs {
+                  release {
+                      if (keystorePropsFile.exists()) {
+                          storeFile file(keystoreProps['storeFile'])
+                          storeType 'PKCS12'
+                          storePassword keystoreProps['storePassword']
+                          keyAlias keystoreProps['keyAlias']
+                          keyPassword keystoreProps['keyPassword']
+                      }
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release"""
+              txt = txt.replace("buildTypes {\n        release {", cfg, 1)
+          p.write_text(txt, encoding="utf-8")
+          PY
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "Release PKCS12 signing configured."
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "Signing secrets not set — building debug APK only."
+          fi
+
+      - name: Build Signed Release AAB (Google Play)
+        if: steps.signing.outputs.signed == 'true'
+        working-directory: android
+        run: ./gradlew bundleRelease
+
+      - name: Upload Signed Release AAB Artifact
+        if: steps.signing.outputs.signed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: little-omar-release-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+
+      - name: Build Debug APK (local testing)
         working-directory: android
         run: ./gradlew assembleDebug
 
-      - name: Upload v1 APK Artifact
+      - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: little-omar-v1-apk
+          name: little-omar-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30

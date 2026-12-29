@@ -750,3 +750,21 @@ body[data-theme="lvl-10"] { --theme-bg: linear-gradient(180deg, #A382A8 0%, #8C6
 
 .hidden { display: none !important; }
 .rtl { direction: rtl; font-family: "Geeza Pro", "Noto Naskh Arabic", sans-serif; }
+
+.hold-btn {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 54px;
+  touch-action: none;
+  user-select: none;
+}
+.hold-btn span:first-child { position: relative; z-index: 2; }
+.hold-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: rgba(94, 150, 62, 0.35);
+  z-index: 1;
+  transition: width 0.05s linear;
+}

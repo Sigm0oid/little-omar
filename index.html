@@ -19,7 +19,6 @@
         <span id="progressPill" class="badge">0 / 100</span>
         <span id="starPill" class="badge">⭐ 0</span>
         <button id="soundBtn" type="button" class="btn btn-icon" aria-label="Toggle sound" title="Toggle Sound">🔊</button>
-        <a class="btn btn-icon" href="designs.html" aria-label="Compare designs" title="Compare 3 Designs">🎨</a>
         <button id="langBtn" type="button" class="btn btn-gold">العربية</button>
         <button id="subOpenBtn" type="button" class="btn btn-crimson">Parents</button>
       </div>
@@ -32,7 +31,6 @@
     <section class="card" id="levelsSection">
       <div class="section-head">
         <h2 id="levelsHeading" class="section-title">10 Levels • 100 Tasks</h2>
-        <span id="testModeNote" class="badge badge-soft">All unlocked (test)</span>
       </div>
       <div id="levelGrid" class="pack-grid"></div>
     </section>
@@ -53,7 +51,14 @@
         <h2 id="parentTitle" style="margin:0;">Parent Zone 🔒</h2>
         <button id="closeModalBtn" type="button" class="btn btn-icon" aria-label="Close">✕</button>
       </div>
-      <div id="gateStep">
+      <div id="holdStep">
+        <p id="holdPrompt" style="font-size:14px; margin-top:0;">For grown-ups: press and hold the button for 3 seconds.</p>
+        <button id="holdGateBtn" type="button" class="btn btn-gold hold-btn">
+          <span id="holdBtnLabel">Hold 3s</span>
+          <span class="hold-bar" id="holdBar"></span>
+        </button>
+      </div>
+      <div id="gateStep" class="hidden">
         <p id="gatePrompt">Quick check for grown-ups! What is <strong id="gateQuestion"></strong></p>
         <div class="gate-row">
           <input id="gateInput" type="number" inputmode="numeric" class="gate-input" aria-label="Answer" />
@@ -62,17 +67,13 @@
         <p id="gateError" class="gate-error hidden"></p>
       </div>
       <div id="subStep" class="hidden">
-        <p style="font-size:14px; margin-top:0;">Unlock all 10 levels (100 tasks) &amp; monthly packs! (MVP demo unlock; ready for Google Play Billing.)</p>
-        <div class="tier">
-          <div><strong>Monthly Pass</strong><div style="font-size:12px;">All 100 tasks + monthly packs</div></div>
-          <button type="button" class="btn btn-gold unlock-btn">$2.99/mo</button>
-        </div>
-        <div class="tier">
-          <div><strong>Yearly Family Plan</strong><div style="font-size:12px;">Save 30% • Sadaqah Jariyah</div></div>
-          <button type="button" class="btn btn-crimson unlock-btn">$24.99/yr</button>
+        <p id="freeNotice" style="font-size:14px; margin-top:0;">Little Omar is 100% free as a Sadaqah Jariyah — no ads, no subscriptions, no paid tiers.</p>
+        <div class="tier tier-reset">
+          <div><strong id="resetLvlTitle">Reset This Level</strong><div id="resetLvlDesc" style="font-size:12px;">Replay current level without adding extra stars</div></div>
+          <button id="resetLvlBtn" type="button" class="btn">Replay</button>
         </div>
         <div class="tier tier-reset">
-          <div><strong>Reset Progress</strong><div style="font-size:12px;">Clear all stars &amp; completed levels</div></div>
+          <div><strong id="resetAllTitle">Reset Progress</strong><div id="resetAllDesc" style="font-size:12px;">Clear all stars &amp; completed levels</div></div>
           <button id="resetAllBtn" type="button" class="btn">Reset</button>
         </div>
       </div>
