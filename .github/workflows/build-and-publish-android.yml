@@ -47,12 +47,16 @@ jobs:
 
           gradle_file = Path("android/app/build.gradle")
           if gradle_file.exists():
+              import os
+              run_num = int(os.environ.get("GITHUB_RUN_NUMBER", "1"))
+              vc = 10 + run_num
+              vn = f"1.0.{run_num}"
               txt = gradle_file.read_text(encoding="utf-8")
               txt = re.sub(r"minSdkVersion\s+\d+", "minSdkVersion 24", txt)
-              txt = re.sub(r"versionCode\s+\d+", "versionCode 2", txt)
-              txt = re.sub(r'versionName\s+"[^"]+"', 'versionName "1.0.1"', txt)
+              txt = re.sub(r"versionCode\s+\d+", f"versionCode {vc}", txt)
+              txt = re.sub(r'versionName\s+"[^"]+"', f'versionName "{vn}"', txt)
               gradle_file.write_text(txt, encoding="utf-8")
-              print("Updated android/app/build.gradle -> minSdkVersion 24, versionCode 2 (1.0.1)")
+              print(f"Updated android/app/build.gradle -> minSdkVersion 24, versionCode {vc} ({vn})")
           PY
 
       - name: Configure PKCS12 release signing (when secrets exist)
