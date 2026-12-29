@@ -1,22 +1,46 @@
 (function () {
   const LEVELS = window.LITTLE_OMAR_LEVELS || [];
-  const TOTAL_TASKS = LEVELS.reduce((sum, l) => sum + l.taskCount, 0) || 100;
   const DONE_KEY = "little_omar_completed_levels_v1";
   const TASKS_DONE_KEY = "little_omar_completed_tasks_v1";
   const STARRED_TASKS_KEY = "little_omar_starred_tasks_v1";
+  const STICKERS_KEY = "little_omar_stickers_v1";
 
   let lang = "en";
+  let view = "home"; // "home" | "play" | "shadow" | "stickers"
   let completedLevels = new Set(safeJSON(localStorage.getItem(DONE_KEY), []));
   let completedTasks = new Set(safeJSON(localStorage.getItem(TASKS_DONE_KEY), []));
   let starredTasks = new Set(safeJSON(localStorage.getItem(STARRED_TASKS_KEY), []));
+  let stickers = new Set(safeJSON(localStorage.getItem(STICKERS_KEY), []));
   let stars = parseInt(localStorage.getItem("little_omar_stars") || "0", 10) || 0;
-  let activeLvl = 1;
-  let selectedTileId = null;
+  let activeLvl = pickInitialLevel();
   let shadowSetIdx = 0;
+  let missCountForItem = 0;
+  let idleTimer = null;
   let toastTimer = null;
+  let hasUserGesture = false;
+
+  const LEVEL_COLORS = {
+    1: "#2FA8A0", 2: "#5FA8D3", 3: "#F07156", 4: "#D69E2E", 5: "#5F995B",
+    6: "#72A96B", 7: "#C8643C", 8: "#475580", 9: "#2B8A82", 10: "#E6A92E"
+  };
 
   function safeJSON(str, fallback) {
     try { return JSON.parse(str || "null") || fallback; } catch (_) { return fallback; }
+  }
+
+  function pickInitialLevel() {
+    const next = LEVELS.find((l) => !completedLevels.has(l.lvl));
+    return next ? next.lvl : 1;
+  }
+
+  function saveState() {
+    localStorage.setItem(DONE_KEY, JSON.stringify([...completedLevels]));
+    localStorage.setItem(TASKS_DONE_KEY, JSON.stringify([...completedTasks]));
+    localStorage.setItem(STARRED_TASKS_KEY, JSON.stringify([...starredTasks]));
+    localStorage.setItem(STICKERS_KEY, JSON.stringify([...stickers]));
+    localStorage.setItem("little_omar_stars", String(stars));
+    const num = document.getElementById("starCountNum");
+    if (num) num.textContent = String(stars);
   }
 
   function showToast(msg, speakIt = false) {
@@ -25,59 +49,76 @@
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+    toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
     if (speakIt) window.LittleOmarSFX?.say(msg, lang);
   }
 
-  function saveState() {
-    localStorage.setItem(DONE_KEY, JSON.stringify([...completedLevels]));
-    localStorage.setItem(TASKS_DONE_KEY, JSON.stringify([...completedTasks]));
-    localStorage.setItem(STARRED_TASKS_KEY, JSON.stringify([...starredTasks]));
-    localStorage.setItem("little_omar_stars", String(stars));
-    const sp = document.getElementById("starPill");
-    const pp = document.getElementById("progressPill");
-    const fill = document.getElementById("globalProgressFill");
-    if (sp) sp.textContent = `⭐ ${stars}`;
-    if (pp) pp.textContent = `${completedTasks.size} / ${TOTAL_TASKS}`;
-    if (fill) fill.style.width = `${Math.min(100, Math.round((completedTasks.size / TOTAL_TASKS) * 100))}%`;
-  }
-
-  function updateStaticLabels() {
-    document.getElementById("ageBadge").textContent = lang === "ar" ? "أعمار ٢–٥" : "Ages 2–5";
-    document.getElementById("levelsHeading").textContent = lang === "ar"
-      ? `${LEVELS.length} مستويات • ${TOTAL_TASKS} مهمة`
-      : `${LEVELS.length} Levels • ${TOTAL_TASKS} Tasks`;
-    document.getElementById("subOpenBtn").textContent = lang === "ar" ? "الآباء" : "Parents";
-    document.getElementById("langBtn").textContent = lang === "ar" ? "EN" : "العربية";
-    document.getElementById("parentTitle").textContent = lang === "ar" ? "منطقة الآباء 🔒" : "Parent Zone 🔒";
-    const fn = document.getElementById("freeNotice");
-    if (fn) {
-      fn.textContent = lang === "ar"
-        ? "تطبيق عمر الصغير مجاني بالكامل صدقة جارية — بدون إعلانات أو اشتراكات."
-        : "Little Omar is 100% free as a Sadaqah Jariyah — no ads, no subscriptions, no paid tiers.";
+  function clearIdle() {
+    if (idleTimer) {
+      clearTimeout(idleTimer);
+      idleTimer = null;
     }
   }
 
-  function chime(ok = true) {
-    if (!window.LittleOmarSFX) return;
-    if (ok) window.LittleOmarSFX.success(lang);
-    else window.LittleOmarSFX.wrong(lang);
+  function scheduleIdleNudge(el) {
+    clearIdle();
+    if (!el) return;
+    idleTimer = setTimeout(() => {
+      if (el && el.isConnected) el.classList.add("idle-nudge");
+    }, 3800);
+  }
+
+  function soundIconSVG(muted) {
+    if (muted) {
+      return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/>
+    </svg>`;
+  }
+
+  function starPipSVG(filled) {
+    return filled
+      ? `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.2z" fill="#F2C14E" stroke="#C89322" stroke-width="1.3" stroke-linejoin="round"/></svg>`
+      : `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle class="star-pip-dot" cx="12" cy="12" r="7"/></svg>`;
+  }
+
+  function starBurstAt(cx, cy) {
+    const layer = document.getElementById("fxLayer");
+    if (!layer) return;
+    const colors = ["#F2C14E", "#2FA8A0", "#F07156", "#88B87E"];
+    for (let i = 0; i < 8; i++) {
+      const ang = (i / 8) * Math.PI * 2;
+      const dist = 44 + Math.random() * 24;
+      const el = document.createElement("div");
+      el.className = "burst-star";
+      el.style.left = `${cx}px`;
+      el.style.top = `${cy}px`;
+      el.style.setProperty("--dx", `${Math.cos(ang) * dist}px`);
+      el.style.setProperty("--dy", `${Math.sin(ang) * dist}px`);
+      el.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 2l2.6 5.3 5.9.8-4.3 4.1 1 5.8L12 15.2 6.8 18l1-5.8L3.5 8.1l5.9-.8z" fill="${colors[i % colors.length]}"/></svg>`;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 700);
+    }
   }
 
   function launchConfetti() {
-    const colors = ["#FF7A59", "#FFD447", "#A6C455", "#6EC6F5", "#F79CA5", "#FFE45E"];
-    for (let i = 0; i < 32; i++) {
+    const layer = document.getElementById("fxLayer");
+    if (!layer) return;
+    const colors = ["#F2C14E", "#2FA8A0", "#F07156", "#88B87E", "#FFE8A3", "#5FA8D3"];
+    for (let i = 0; i < 36; i++) {
       const p = document.createElement("div");
       p.className = "confetti-piece";
-      p.style.left = Math.random() * 100 + "vw";
+      p.style.left = `${4 + Math.random() * 92}%`;
       p.style.background = colors[i % colors.length];
-      p.style.animationDuration = (1.1 + Math.random() * 0.9) + "s";
-      document.body.appendChild(p);
+      p.style.animationDuration = `${1.2 + Math.random() * 0.9}s`;
+      layer.appendChild(p);
       setTimeout(() => p.remove(), 2200);
     }
   }
 
-  // Map every level's zone (id + English label) to a real kawaii object in zone_art.js
   function getZoneArtKey(zoneId, labelText = "") {
     const k = (labelText || "").toLowerCase();
     if (k.includes("fruit") || k.includes("bowl")) return "fruitbowl";
@@ -103,14 +144,70 @@
     return "toychest";
   }
 
-  function renderZoneSVG(zoneId, labelText) {
-    if (typeof window.renderZoneArt === "function") {
-      return window.renderZoneArt(getZoneArtKey(zoneId, labelText));
-    }
-    return "";
+  function shortLevelTitle(lvl) {
+    const raw = lang === "ar" ? lvl.title_ar : lvl.title_en;
+    return raw.replace(/^(Level\s+\d+:\s*|المستوى\s+[\d٠-٩]+:\s*)/, "");
   }
 
-  // ---------- Unified Pointer-Event Drag (Works on Mobile Touch, Android WebView & Desktop!) ----------
+  function updateStaticChrome() {
+    document.getElementById("brandTitle").textContent = lang === "ar" ? "عمر الصغير" : "Little Omar";
+    document.getElementById("langBtn").textContent = lang === "ar" ? "EN" : "ع";
+    document.getElementById("langBtn").setAttribute("aria-label", lang === "ar" ? "Switch to English" : "التبديل إلى العربية");
+    document.getElementById("homeBtn").setAttribute("aria-label", lang === "ar" ? "الرئيسية" : "Home Map");
+    document.getElementById("parentBtn").setAttribute("aria-label", lang === "ar" ? "الآباء" : "Parents");
+    document.getElementById("parentTitle").textContent = lang === "ar" ? "منطقة الآباء" : "Parent Zone";
+    document.getElementById("resetLvlTitle").textContent = lang === "ar" ? "إعادة هذا المستوى" : "Reset This Level";
+    document.getElementById("resetLvlDesc").textContent = lang === "ar" ? "أعد اللعب بدون نجوم إضافية" : "Replay current level without adding extra stars";
+    document.getElementById("resetLvlBtn").textContent = lang === "ar" ? "إعادة" : "Replay";
+    document.getElementById("resetAllTitle").textContent = lang === "ar" ? "مسح التقدم" : "Reset Progress";
+    document.getElementById("resetAllDesc").textContent = lang === "ar" ? "مسح كل النجوم والملصقات والمستويات" : "Clear all stars & completed levels";
+    document.getElementById("resetAllBtn").textContent = lang === "ar" ? "مسح" : "Reset";
+    document.getElementById("freeNotice").textContent = lang === "ar"
+      ? "تطبيق عمر الصغير مجاني بالكامل صدقة جارية — بدون إعلانات أو اشتراكات."
+      : "Little Omar is 100% free as a Sadaqah Jariyah — no ads, no subscriptions, no paid tiers.";
+
+    const sBtn = document.getElementById("soundBtn");
+    if (sBtn) sBtn.innerHTML = soundIconSVG(window.LittleOmarSFX?.isMuted());
+
+    const avatar = document.getElementById("brandAvatar");
+    if (avatar && typeof window.renderOmarMascot === "function") {
+      avatar.innerHTML = window.renderOmarMascot("idle", 42);
+    }
+    const homeBtn = document.getElementById("homeBtn");
+    const showBack = view !== "home";
+    homeBtn.classList.toggle("hidden", !showBack);
+    avatar.classList.toggle("hidden", showBack);
+  }
+
+  function setView(nextView) {
+    clearIdle();
+    view = nextView;
+    document.body.dataset.view = nextView;
+    ["viewHome", "viewPlay", "viewShadow", "viewStickers"].forEach((id) => {
+      document.getElementById(id)?.classList.add("hidden");
+    });
+    updateStaticChrome();
+
+    if (nextView === "home") {
+      document.body.dataset.theme = "home";
+      document.getElementById("viewHome").classList.remove("hidden");
+      renderHome();
+    } else if (nextView === "play") {
+      document.getElementById("viewPlay").classList.remove("hidden");
+      renderPlay();
+    } else if (nextView === "shadow") {
+      document.body.dataset.theme = "shadow";
+      document.getElementById("viewShadow").classList.remove("hidden");
+      renderShadow();
+    } else if (nextView === "stickers") {
+      document.body.dataset.theme = "stickers";
+      document.getElementById("viewStickers").classList.remove("hidden");
+      renderStickers();
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  // ---------- Unified Pointer-Event Drag (Mobile Touch + Android WebView + Desktop) ----------
   function attachPointerDrag(el, { dropSelector, onTap, onDrop, onStart, ghostHTML }) {
     let dragging = false;
     let moved = false;
@@ -134,8 +231,10 @@
     }
 
     el.addEventListener("pointerdown", (e) => {
+      hasUserGesture = true;
       if (e.button && e.button !== 0) return;
       if (el.classList.contains("matched-src")) return;
+      el.classList.remove("idle-nudge");
       pointerId = e.pointerId;
       startX = e.clientX;
       startY = e.clientY;
@@ -159,8 +258,8 @@
       }
       if (moved && ghost) {
         e.preventDefault();
-        ghost.style.left = e.clientX + "px";
-        ghost.style.top = e.clientY + "px";
+        ghost.style.left = `${e.clientX}px`;
+        ghost.style.top = `${e.clientY}px`;
         const hits = document.elementsFromPoint(e.clientX, e.clientY);
         const target = hits.find((node) => node.matches && node.matches(dropSelector)) || null;
         if (target !== activeTarget) {
@@ -178,7 +277,7 @@
       const didMove = moved;
       cleanup();
       if (didMove) {
-        if (target) onDrop(target);
+        if (target) onDrop(target, e.clientX, e.clientY);
       } else {
         onTap?.();
       }
@@ -187,167 +286,227 @@
     el.addEventListener("pointercancel", () => cleanup());
   }
 
-  function isLevelUnlocked() {
-    return true; // App is 100% free; all levels available to families.
-  }
+  // ---------- HOME / PLAY-FIRST MAP VIEW ----------
+  function renderHome() {
+    const mount = document.getElementById("viewHome");
+    if (!mount) return;
+    const playLabel = lang === "ar" ? "العب الآن" : "Play";
+    const shadowLabel = lang === "ar" ? "الظلال" : "Shadows";
+    const stickersLabel = lang === "ar" ? "الملصقات" : "Stickers";
+    const mapHeading = lang === "ar" ? "خريطة المستويات" : "Levels";
 
-  const LEVEL_SWATCHES = {
-    1: "#8D9482", 2: "#74AEBE", 3: "#C48E9B", 4: "#C2A46C", 5: "#95AC6B",
-    6: "#69A891", 7: "#C49078", 8: "#677299", 9: "#5F9184", 10: "#A382A8"
-  };
+    mount.innerHTML = `
+      <div class="home-hero">
+        <div class="omar-hero-wrap">${window.renderOmarMascot("idle", 128)}</div>
+        <div class="home-actions">
+          <button id="heroPlayBtn" type="button" class="cta-btn cta-teal home-play-btn">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" class="dir-arrow" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <span>${playLabel}</span>
+          </button>
+          <button id="heroShadowBtn" type="button" class="cta-btn cta-saffron home-sub-btn">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+            <span>${shadowLabel}</span>
+          </button>
+          <button id="heroStickersBtn" type="button" class="cta-btn cta-coral home-sub-btn">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z"/></svg>
+            <span>${stickersLabel}</span>
+          </button>
+        </div>
+      </div>
+      <div class="map-heading">${mapHeading}</div>
+      <div id="levelMap" class="level-map"></div>
+    `;
 
-  function renderLevels() {
-    const grid = document.getElementById("levelGrid");
-    if (!grid) return;
-    grid.innerHTML = "";
+    mount.querySelector("#heroPlayBtn").onclick = () => {
+      hasUserGesture = true;
+      window.LittleOmarSFX?.click();
+      setView("play");
+    };
+    mount.querySelector("#heroShadowBtn").onclick = () => {
+      hasUserGesture = true;
+      window.LittleOmarSFX?.click();
+      setView("shadow");
+    };
+    mount.querySelector("#heroStickersBtn").onclick = () => {
+      hasUserGesture = true;
+      window.LittleOmarSFX?.click();
+      setView("stickers");
+    };
+
+    const grid = mount.querySelector("#levelMap");
     LEVELS.forEach((lvl) => {
       const done = completedLevels.has(lvl.lvl);
-      const progOk = isLevelUnlocked(lvl);
-      const payLocked = false;
       const doneCount = lvl.tasks.filter((t) => completedTasks.has(t.id)).length;
-      const pct = Math.round((doneCount / lvl.taskCount) * 100);
-      const locked = !progOk || payLocked;
-
-      const el = document.createElement("button");
-      el.type = "button";
-      el.className = "pack-card" + (locked ? " locked" : "") + (lvl.lvl === activeLvl ? " active" : "");
-      el.setAttribute("aria-pressed", String(lvl.lvl === activeLvl));
-
-      let badge = done ? (lang === "ar" ? "✅ تم" : "✅ DONE")
-        : !progOk ? (lang === "ar" ? `🔒 أنهِ ${lvl.lvl - 1}` : `🔒 Finish L${lvl.lvl - 1}`)
-        : payLocked ? (lang === "ar" ? "🔒 للآباء" : "🔒 Parents")
-        : (lang === "ar" ? "▶ العب" : "▶ PLAY");
-      const badgeCls = done ? "badge badge-done" : locked ? "badge badge-lock" : "badge";
-      const swatch = LEVEL_SWATCHES[lvl.lvl] || "#8D9482";
-
-      el.innerHTML = `
-        <span class="${badgeCls}">${badge}</span>
-        <div class="pack-card-title"><span class="pack-card-dot" style="background:${swatch}"></span>${lang === "ar" ? lvl.title_ar : lvl.title_en}</div>
-        <div>
-          <div class="pack-card-meta">${doneCount} / ${lvl.taskCount} ${lang === "ar" ? "مهمة" : "tasks"}</div>
-          <div class="pack-mini-bar"><span style="width:${pct}%; background:${swatch}"></span></div>
-        </div>
+      const isCurrent = lvl.lvl === activeLvl;
+      const col = LEVEL_COLORS[lvl.lvl] || "#2FA8A0";
+      const node = document.createElement("button");
+      node.type = "button";
+      node.className = "lvl-node" + (done ? " done" : "") + (isCurrent ? " current" : "");
+      node.setAttribute("aria-label", `${lang === "ar" ? lvl.title_ar : lvl.title_en}`);
+      const filledDots = Math.round((doneCount / lvl.taskCount) * 5);
+      const dotsHTML = Array.from({ length: 5 }, (_, i) =>
+        `<span class="lvl-mini-dot${i < filledDots ? " filled" : ""}"></span>`
+      ).join("");
+      node.innerHTML = `
+        <span class="lvl-num" style="background:${done ? "#5F995B" : col}" dir="ltr">${done ? "✓" : lvl.lvl}</span>
+        <span class="lvl-name">${shortLevelTitle(lvl)}</span>
+        <span class="lvl-mini-dots" aria-hidden="true">${dotsHTML}</span>
       `;
-      el.onclick = () => {
-        if (!progOk) {
-          chime(false);
-          showToast(
-            lang === "ar" ? `أكمل المستوى ${lvl.lvl - 1} أولاً!` : `Finish Level ${lvl.lvl - 1} first!`,
-            false
-          );
-          return;
-        }
-        if (payLocked) { openParentGate(); return; }
+      node.onclick = () => {
+        hasUserGesture = true;
         window.LittleOmarSFX?.click();
         activeLvl = lvl.lvl;
-        selectedTileId = null;
-        renderLevels();
-        renderGame();
-        const st = document.getElementById("gameStage");
-        if (st) st.scrollIntoView({ behavior: "smooth", block: "start" });
+        setView("play");
       };
-      grid.appendChild(el);
+      grid.appendChild(node);
     });
   }
 
-  function renderGame() {
+  // ---------- PLAY VIEW (BIG SINGLE ACTIVE ITEM + VISUAL PIPS + WARM JUICE) ----------
+  function renderPlay() {
     const lvl = LEVELS.find((x) => x.lvl === activeLvl) || LEVELS[0];
-    const stage = document.getElementById("gameStage");
-    if (!stage || !lvl) return;
+    const mount = document.getElementById("viewPlay");
+    if (!mount || !lvl) return;
 
-    // Apply unique level visual theme + trigger smooth entrance animation
     document.body.dataset.theme = `lvl-${lvl.lvl}`;
-    stage.classList.remove("level-enter");
-    void stage.offsetWidth;
-    stage.classList.add("level-enter");
+    missCountForItem = 0;
 
-    const promptText = lang === "ar"
-      ? "اسحب أو اضغط كل عنصر وضعه في مكانه الصحيح!"
-      : "Drag or tap each item and place it on the matching object!";
+    const remainingTasks = lvl.tasks.filter((t) => !completedTasks.has(t.id));
+    const doneCount = lvl.taskCount - remainingTasks.length;
 
-    stage.innerHTML = `
-      <div class="section-head" style="margin-bottom:4px;">
-        <span class="badge">${lang === "ar" ? `المستوى ${lvl.lvl}` : `LEVEL ${lvl.lvl}`} • ${lvl.taskCount}</span>
-        <div class="stage-controls">
-          <span id="lvlProgress" style="font-weight:900; font-size:14px;"></span>
-          <button id="listenLvlBtn" type="button" class="btn btn-voice" aria-label="Listen">🔊 ${lang === "ar" ? "استمع" : "Listen"}</button>
-        </div>
-      </div>
-      <h2 class="stage-title">${lang === "ar" ? lvl.title_ar : lvl.title_en}</h2>
-      <p class="stage-sub">${promptText}</p>
-      <div class="room-stage">
-        <div id="zones" class="zones"></div>
-        <div class="room-rug"></div>
-      </div>
-      <div id="tray" class="tray"></div>
-      <div id="winBox" class="win-banner hidden"></div>
-      <button id="nextLvlBtn" type="button" class="btn btn-mint hidden" style="margin-top:12px; width:100%; font-size:16px;"></button>
-    `;
-
-    const zonesEl = stage.querySelector("#zones");
-    const trayEl = stage.querySelector("#tray");
-
-    stage.querySelector("#listenLvlBtn").onclick = () => {
-      window.LittleOmarSFX?.say(`${lang === "ar" ? lvl.title_ar : lvl.title_en}. ${promptText}`, lang);
-    };
-
-    let remaining = lvl.tasks.filter((t) => !completedTasks.has(t.id)).length;
-    stage.querySelector("#lvlProgress").textContent = `${lvl.taskCount - remaining} / ${lvl.taskCount}`;
-
-    function checkWin() {
-      const doneNow = lvl.tasks.filter((t) => completedTasks.has(t.id)).length;
-      stage.querySelector("#lvlProgress").textContent = `${doneNow} / ${lvl.taskCount}`;
-      if (doneNow >= lvl.taskCount) {
-        if (!completedLevels.has(lvl.lvl)) {
-          window.LittleOmarSFX?.levelUp(lang);
-          launchConfetti();
-        }
-        completedLevels.add(lvl.lvl);
-        saveState();
-        renderLevels();
-        const win = stage.querySelector("#winBox");
-        win.textContent = lang === "ar"
-          ? `ممتاز! أنهيت المستوى ${lvl.lvl}! ⭐`
-          : `Awesome! Level ${lvl.lvl} Complete! ⭐`;
-        win.classList.remove("hidden");
-        const nextBtn = stage.querySelector("#nextLvlBtn");
-        if (lvl.lvl < LEVELS.length) {
-          nextBtn.textContent = lang === "ar" ? `ابدأ المستوى ${lvl.lvl + 1} ←` : `Start Level ${lvl.lvl + 1} →`;
-          nextBtn.classList.remove("hidden");
-          nextBtn.onclick = () => {
-            window.LittleOmarSFX?.click();
-            activeLvl = lvl.lvl + 1;
-            selectedTileId = null;
-            renderLevels();
-            renderGame();
-            stage.scrollIntoView({ behavior: "smooth", block: "start" });
-          };
-        }
+    // Celebration screen when all 10 tasks in this level are complete
+    if (remainingTasks.length === 0) {
+      const firstTime = !completedLevels.has(lvl.lvl);
+      completedLevels.add(lvl.lvl);
+      stickers.add(lvl.lvl);
+      saveState();
+      if (firstTime) {
+        window.LittleOmarSFX?.levelUp(lang);
+        launchConfetti();
       }
+      const stMeta = window.getStickerMeta(lvl.lvl);
+      mount.innerHTML = `
+        <div class="celebration">
+          <div>${window.renderOmarMascot("cheer", 132)}</div>
+          <div class="celebration-sticker">${window.renderStickerSVG(lvl.lvl, 124, false)}</div>
+          <h2 class="celebration-title">${lang === "ar" ? "يا سلام! أحسنت!" : "Yay! You Did It!"}</h2>
+          <p class="celebration-sub">${lang === "ar" ? `ربحت ملصق: ${stMeta.ar}` : `New Sticker: ${stMeta.en}`}</p>
+          <div class="celebration-actions">
+            ${lvl.lvl < LEVELS.length ? `
+              <button id="nextLvlBtn" type="button" class="cta-btn cta-teal home-sub-btn">
+                <span>${lang === "ar" ? `المستوى ${lvl.lvl + 1}` : `Level ${lvl.lvl + 1}`}</span>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="dir-arrow" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+              </button>` : ""}
+            <button id="bonusShadowBtn" type="button" class="cta-btn cta-saffron home-sub-btn">
+              <span>${lang === "ar" ? "لعبة الظلال" : "Shadow Match"}</span>
+            </button>
+          </div>
+        </div>
+      `;
+      const nextBtn = mount.querySelector("#nextLvlBtn");
+      if (nextBtn) {
+        nextBtn.onclick = () => {
+          window.LittleOmarSFX?.click();
+          activeLvl = lvl.lvl + 1;
+          renderPlay();
+        };
+      }
+      mount.querySelector("#bonusShadowBtn").onclick = () => {
+        window.LittleOmarSFX?.click();
+        setView("shadow");
+      };
+      return;
     }
 
-    function place(task, zoneEl) {
-      if (!task || !zoneEl) return;
-      if (task.target === zoneEl.dataset.zone) {
-        chime(true);
-        completedTasks.add(task.id);
-        if (!starredTasks.has(task.id)) {
-          starredTasks.add(task.id);
+    const activeTask = remainingTasks[0];
+    const itemLabel = lang === "ar" ? activeTask.label_ar : activeTask.label_en;
+
+    const pipsHTML = lvl.tasks.map((_, i) =>
+      `<span class="star-pip${i < doneCount ? " filled" : ""}">${starPipSVG(i < doneCount)}</span>`
+    ).join("");
+
+    mount.innerHTML = `
+      <div class="play-header">
+        <div class="play-meta">
+          <div id="omarBuddy" class="omar-buddy">${window.renderOmarMascot("idle", 58)}</div>
+          <h2 class="play-title">${shortLevelTitle(lvl)}</h2>
+        </div>
+        <button id="listenBtn" type="button" class="icon-btn icon-btn-lg" aria-label="${lang === "ar" ? "استمع" : "Listen"}">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/>
+          </svg>
+        </button>
+      </div>
+      <div id="starPips" class="star-pips" aria-label="${doneCount} of ${lvl.taskCount}">${pipsHTML}</div>
+      <div id="zones" class="zones"></div>
+      <div class="active-dock">
+        <div class="item-stack">
+          <div class="item-shadow" aria-hidden="true"></div>
+          <div id="activeItem" class="hero-item" role="button" tabindex="0" aria-label="${itemLabel}">
+            ${window.renderItemArt(activeTask.label_en, activeTask.emoji, 146)}
+            <span class="hero-item-label">${itemLabel}</span>
+          </div>
+        </div>
+        <div id="cheerBubble" class="cheer-bubble" aria-live="polite"></div>
+      </div>
+    `;
+
+    const buddyEl = mount.querySelector("#omarBuddy");
+    const bubbleEl = mount.querySelector("#cheerBubble");
+    const activeItemEl = mount.querySelector("#activeItem");
+    const zonesEl = mount.querySelector("#zones");
+
+    function setOmarMood(mood, msg = "") {
+      buddyEl.innerHTML = window.renderOmarMascot(mood, 58);
+      if (bubbleEl) bubbleEl.textContent = msg;
+    }
+
+    mount.querySelector("#listenBtn").onclick = () => {
+      hasUserGesture = true;
+      window.LittleOmarSFX?.say(itemLabel, lang);
+      activeItemEl.classList.remove("selected");
+      void activeItemEl.offsetWidth;
+      activeItemEl.classList.add("selected");
+    };
+
+    function attemptPlace(zoneEl, cx, cy) {
+      if (!zoneEl || !activeTask) return;
+      clearIdle();
+      if (zoneEl.dataset.zone === activeTask.target) {
+        const rect = zoneEl.getBoundingClientRect();
+        starBurstAt(cx ?? rect.left + rect.width / 2, cy ?? rect.top + rect.height / 2);
+        zoneEl.classList.remove("squash", "hint-halo", "hint-wiggle");
+        void zoneEl.offsetWidth;
+        zoneEl.classList.add("squash");
+
+        window.LittleOmarSFX?.success(lang);
+        setOmarMood("cheer", lang === "ar" ? "يا سلام!" : "Yay!");
+        completedTasks.add(activeTask.id);
+        if (!starredTasks.has(activeTask.id)) {
+          starredTasks.add(activeTask.id);
           stars += 1;
         }
         saveState();
-        const tile = document.getElementById("tile-" + task.id);
-        if (tile) tile.remove();
-        const chip = document.createElement("span");
-        chip.className = "placed-chip";
-        chip.textContent = `${task.emoji} ${lang === "ar" ? task.label_ar : task.label_en}`;
-        zoneEl.querySelector(".zone-items").appendChild(chip);
-        selectedTileId = null;
-        checkWin();
+
+        setTimeout(() => {
+          if (view === "play") renderPlay();
+        }, 420);
       } else {
-        chime(false);
-        zoneEl.classList.add("wobble");
-        setTimeout(() => zoneEl.classList.remove("wobble"), 360);
+        // Warm encouraging miss feedback: float back + wiggle RIGHT target!
+        missCountForItem += 1;
+        window.LittleOmarSFX?.wrong(lang);
+        setOmarMood(
+          "encourage",
+          lang === "ar" ? "لنجرّب هذا المكان!" : "Let's try this one!"
+        );
+        const rightZone = zonesEl.querySelector(`[data-zone="${activeTask.target}"]`);
+        if (rightZone) {
+          rightZone.classList.remove("hint-wiggle");
+          void rightZone.offsetWidth;
+          rightZone.classList.add("hint-wiggle");
+          if (missCountForItem >= 2) rightZone.classList.add("hint-halo");
+        }
+        scheduleIdleNudge(activeItemEl);
       }
     }
 
@@ -356,63 +515,52 @@
       ze.className = "zone";
       ze.dataset.zone = z.id;
       ze.setAttribute("role", "button");
-      ze.setAttribute("aria-label", lang === "ar" ? z.label_ar : z.label_en);
-      ze.innerHTML = `<div class="zone-title">${lang === "ar" ? z.label_ar : z.label_en}</div>${renderZoneSVG(z.id, z.label_en)}<div class="zone-items"></div>`;
+      ze.setAttribute("tabindex", "0");
+      const zLabel = lang === "ar" ? z.label_ar : z.label_en;
+      const placed = lvl.tasks.filter((t) => completedTasks.has(t.id) && t.target === z.id);
+      const placedHTML = placed.map((t) =>
+        `<span class="placed-mini" aria-hidden="true">${window.renderItemArt(t.label_en, t.emoji, 26)}</span>`
+      ).join("");
+      ze.innerHTML = `
+        <div class="zone-title">${zLabel}</div>
+        ${window.renderZoneArt(getZoneArtKey(z.id, z.label_en))}
+        <div class="zone-placed">${placedHTML}</div>
+      `;
       ze.onclick = () => {
-        if (selectedTileId) {
-          place(lvl.tasks.find((t) => t.id === selectedTileId), ze);
-        } else {
-          window.LittleOmarSFX?.say(lang === "ar" ? z.label_ar : z.label_en, lang);
-        }
+        hasUserGesture = true;
+        attemptPlace(ze);
       };
-      lvl.tasks.filter((t) => completedTasks.has(t.id) && t.target === z.id).forEach((t) => {
-        const chip = document.createElement("span");
-        chip.className = "placed-chip";
-        chip.textContent = `${t.emoji} ${lang === "ar" ? t.label_ar : t.label_en}`;
-        ze.querySelector(".zone-items").appendChild(chip);
-      });
       zonesEl.appendChild(ze);
     });
 
-    lvl.tasks.filter((t) => !completedTasks.has(t.id)).forEach((t) => {
-      const te = document.createElement("div");
-      te.className = "tile";
-      te.id = "tile-" + t.id;
-      te.setAttribute("role", "button");
-      const lblText = lang === "ar" ? t.label_ar : t.label_en;
-      const artHTML = typeof window.renderItemArt === "function"
-        ? window.renderItemArt(t.label_en, t.emoji, 68)
-        : `<span class="em">${t.emoji}</span>`;
-      te.innerHTML = `${artHTML}<span class="lbl">${lblText}</span>`;
-
-      attachPointerDrag(te, {
-        dropSelector: "#zones .zone",
-        onStart: () => {
-          window.LittleOmarSFX?.pickup();
-          selectedTileId = t.id;
-          trayEl.querySelectorAll(".tile").forEach((x) => x.classList.remove("selected"));
-          te.classList.add("selected");
-        },
-        ghostHTML: () => `<div class="tile selected" style="width:92px;">${artHTML}</div>`,
-        onDrop: (zoneEl) => place(t, zoneEl),
-        onTap: () => {
-          window.LittleOmarSFX?.pickup();
-          window.LittleOmarSFX?.say(lblText, lang);
-          trayEl.querySelectorAll(".tile").forEach((x) => x.classList.remove("selected"));
-          selectedTileId = t.id;
-          te.classList.add("selected");
-        }
-      });
-
-      trayEl.appendChild(te);
+    attachPointerDrag(activeItemEl, {
+      dropSelector: "#zones .zone",
+      onStart: () => {
+        window.LittleOmarSFX?.pickup();
+        activeItemEl.classList.add("selected");
+      },
+      ghostHTML: () => window.renderItemArt(activeTask.label_en, activeTask.emoji, 128),
+      onDrop: (zoneEl, cx, cy) => {
+        activeItemEl.classList.remove("selected");
+        attemptPlace(zoneEl, cx, cy);
+      },
+      onTap: () => {
+        window.LittleOmarSFX?.pickup();
+        window.LittleOmarSFX?.say(itemLabel, lang);
+        activeItemEl.classList.add("selected");
+        scheduleIdleNudge(activeItemEl);
+      }
     });
 
-    checkWin();
+    if (hasUserGesture) {
+      window.LittleOmarSFX?.say(itemLabel, lang);
+    }
+    scheduleIdleNudge(activeItemEl);
   }
 
-  // ---------- KAWAII SHADOW / SILHOUETTE MATCHING BOARD ----------
-  function renderShadowGame() {
-    const mount = document.getElementById("shadowStage");
+  // ---------- DEDICATED SHADOW MATCH VIEW ----------
+  function renderShadow() {
+    const mount = document.getElementById("viewShadow");
     if (!mount || !window.KAWAII_SHADOW_SETS) return;
     const set = window.KAWAII_SHADOW_SETS[shadowSetIdx % window.KAWAII_SHADOW_SETS.length];
     const shuffled = [...set.keys].sort(() => Math.random() - 0.5);
@@ -420,66 +568,90 @@
     let pickedKey = null;
     const title = lang === "ar" ? set.title_ar : set.title_en;
 
+    function updateShadowPips() {
+      const el = mount.querySelector("#shadowPips");
+      if (!el) return;
+      el.innerHTML = set.keys.map((_, i) =>
+        `<span class="star-pip${i < matched.size ? " filled" : ""}">${starPipSVG(i < matched.size)}</span>`
+      ).join("");
+    }
+
     mount.innerHTML = `
-      <div class="section-head" style="margin-bottom:6px;">
-        <div>
-          <span class="badge">✨ ${lang === "ar" ? "لعبة الظلال" : "SHADOW MATCH"}</span>
-          <h2 class="stage-title">${title}</h2>
+      <div class="shadow-header">
+        <div class="play-meta">
+          <div id="shadowOmar" class="omar-buddy">${window.renderOmarMascot("idle", 56)}</div>
+          <h2 class="shadow-title">${title}</h2>
         </div>
-        <div class="stage-controls">
-          <button id="listenShadowBtn" type="button" class="btn btn-voice" aria-label="Listen">🔊</button>
-          <button id="switchShadowBtn" type="button" class="btn btn-gold">${lang === "ar" ? "🔄 التالي" : "🔄 Next"}</button>
-        </div>
+        <button id="nextShadowBtn" type="button" class="icon-btn icon-btn-lg" aria-label="${lang === "ar" ? "التالي" : "Next set"}">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>
+          </svg>
+        </button>
       </div>
+      <div id="shadowPips" class="star-pips"></div>
       <div class="shadow-board">
-        <div class="kawaii-row" id="kawaiiTop"></div>
-        <div class="white-divider"></div>
-        <div class="kawaii-row" id="shadowBottom"></div>
+        <div id="kawaiiTop" class="kawaii-row"></div>
+        <div class="shadow-divider"></div>
+        <div id="shadowBottom" class="kawaii-row"></div>
       </div>
-      <div id="shadowWin" class="win-banner hidden"></div>
+      <div id="shadowWin" class="celebration hidden"></div>
     `;
 
-    mount.querySelector("#listenShadowBtn").onclick = () => {
-      window.LittleOmarSFX?.say(title, lang);
-    };
-
-    mount.querySelector("#switchShadowBtn").onclick = () => {
+    updateShadowPips();
+    mount.querySelector("#nextShadowBtn").onclick = () => {
       window.LittleOmarSFX?.click();
       shadowSetIdx = (shadowSetIdx + 1) % window.KAWAII_SHADOW_SETS.length;
-      renderShadowGame();
+      renderShadow();
     };
 
     const topEl = mount.querySelector("#kawaiiTop");
     const botEl = mount.querySelector("#shadowBottom");
+    const omarEl = mount.querySelector("#shadowOmar");
 
-    function attemptMatch(key, slotEl) {
+    function attemptMatch(key, slotEl, cx, cy) {
       if (!key || !slotEl || matched.has(slotEl.dataset.key)) return;
       if (key === slotEl.dataset.key) {
         matched.add(key);
+        const rect = slotEl.getBoundingClientRect();
+        starBurstAt(cx ?? rect.left + rect.width / 2, cy ?? rect.top + rect.height / 2);
         slotEl.classList.add("matched");
-        slotEl.innerHTML = window.renderKawaiiSVG(key, false, 92)
-          + `<div class="shadow-label">${window.getKawaiiLabel(key, lang)} ✓</div>`;
+        slotEl.innerHTML = window.renderKawaiiSVG(key, false, 94)
+          + `<span class="shadow-label">${window.getKawaiiLabel(key, lang)}</span>`;
         const srcEl = topEl.querySelector(`[data-src="${key}"]`);
         if (srcEl) {
           srcEl.classList.remove("selected");
           srcEl.classList.add("matched-src");
         }
         pickedKey = null;
+        omarEl.innerHTML = window.renderOmarMascot("cheer", 56);
+        updateShadowPips();
+
         if (matched.size === set.keys.length) {
           window.LittleOmarSFX?.levelUp(lang);
           launchConfetti();
-          const wb = mount.querySelector("#shadowWin");
-          wb.textContent = lang === "ar"
-            ? "يا سلام! طابقت جميع الظلال بنجاح! 🎉"
-            : "Yay! You matched every shadow! 🎉";
-          wb.classList.remove("hidden");
+          const win = mount.querySelector("#shadowWin");
+          win.classList.remove("hidden");
+          win.innerHTML = `
+            <h3 class="celebration-title" style="color:#FFFDF7;">${lang === "ar" ? "يا سلام! طابقت الجميع!" : "Yay! Every Shadow Matched!"}</h3>
+            <button id="playMoreShadowBtn" type="button" class="cta-btn cta-saffron">${lang === "ar" ? "مجموعة جديدة" : "More Shadows"}</button>
+          `;
+          win.querySelector("#playMoreShadowBtn").onclick = () => {
+            window.LittleOmarSFX?.click();
+            shadowSetIdx = (shadowSetIdx + 1) % window.KAWAII_SHADOW_SETS.length;
+            renderShadow();
+          };
         } else {
           window.LittleOmarSFX?.success(lang);
         }
       } else {
         window.LittleOmarSFX?.wrong(lang);
-        slotEl.classList.add("wobble");
-        setTimeout(() => slotEl.classList.remove("wobble"), 360);
+        omarEl.innerHTML = window.renderOmarMascot("encourage", 56);
+        const rightSlot = botEl.querySelector(`[data-key="${key}"]`);
+        if (rightSlot) {
+          rightSlot.classList.remove("hint-wiggle");
+          void rightSlot.offsetWidth;
+          rightSlot.classList.add("hint-wiggle");
+        }
       }
     }
 
@@ -489,8 +661,7 @@
       d.dataset.src = k;
       d.setAttribute("role", "button");
       d.setAttribute("aria-label", window.getKawaiiLabel(k, lang));
-      d.innerHTML = window.renderKawaiiSVG(k, false, 92);
-
+      d.innerHTML = window.renderKawaiiSVG(k, false, 94);
       attachPointerDrag(d, {
         dropSelector: "#shadowBottom .shadow-slot",
         onStart: () => {
@@ -499,8 +670,8 @@
           topEl.querySelectorAll(".kawaii-drag").forEach((x) => x.classList.remove("selected"));
           d.classList.add("selected");
         },
-        ghostHTML: () => window.renderKawaiiSVG(k, false, 96),
-        onDrop: (slotEl) => attemptMatch(k, slotEl),
+        ghostHTML: () => window.renderKawaiiSVG(k, false, 102),
+        onDrop: (slotEl, cx, cy) => attemptMatch(k, slotEl, cx, cy),
         onTap: () => {
           if (matched.has(k)) return;
           window.LittleOmarSFX?.pickup();
@@ -510,7 +681,6 @@
           d.classList.add("selected");
         }
       });
-
       topEl.appendChild(d);
     });
 
@@ -519,12 +689,39 @@
       s.className = "shadow-slot";
       s.dataset.key = k;
       s.setAttribute("role", "button");
-      s.innerHTML = window.renderKawaiiSVG(k, true, 92);
+      s.innerHTML = window.renderKawaiiSVG(k, true, 94);
       s.onclick = () => attemptMatch(pickedKey, s);
       botEl.appendChild(s);
     });
   }
 
+  // ---------- STICKER BOOK VIEW ----------
+  function renderStickers() {
+    const mount = document.getElementById("viewStickers");
+    if (!mount) return;
+    const title = lang === "ar" ? "دفتر الملصقات" : "Sticker Book";
+    mount.innerHTML = `
+      <div style="text-align:center;">
+        <h2 class="play-title" style="font-size:24px;">${title}</h2>
+        <div style="margin-top:4px; font-weight:800; color:var(--on-bg-soft);" dir="ltr">${stickers.size} / ${LEVELS.length}</div>
+      </div>
+      <div id="stickerGrid" class="sticker-grid"></div>
+    `;
+    const grid = mount.querySelector("#stickerGrid");
+    LEVELS.forEach((lvl) => {
+      const unlocked = stickers.has(lvl.lvl);
+      const meta = window.getStickerMeta(lvl.lvl);
+      const cell = document.createElement("div");
+      cell.className = "sticker-cell";
+      cell.innerHTML = `
+        ${window.renderStickerSVG(lvl.lvl, 88, !unlocked)}
+        <span class="sticker-name">${unlocked ? (lang === "ar" ? meta.ar : meta.en) : (lang === "ar" ? `المستوى ${lvl.lvl}` : `Level ${lvl.lvl}`)}</span>
+      `;
+      grid.appendChild(cell);
+    });
+  }
+
+  // ---------- GROWN-UP GATE (3s Press-and-Hold + Math Check) ----------
   let gateAnswer = 7;
   let holdRaf = null;
   function stopHold() {
@@ -533,6 +730,10 @@
     const bar = document.getElementById("holdBar");
     if (bar) bar.style.width = "0%";
   }
+  function closeParentModal() {
+    stopHold();
+    document.getElementById("parentModal").classList.add("hidden");
+  }
   function openParentGate() {
     stopHold();
     const x = 3 + Math.floor(Math.random() * 5), y = 2 + Math.floor(Math.random() * 4);
@@ -540,12 +741,11 @@
     document.getElementById("gateQuestion").textContent = `${x} + ${y} = ?`;
     document.getElementById("gateInput").value = "";
     document.getElementById("gateError").classList.add("hidden");
-    const holdStep = document.getElementById("holdStep");
-    if (holdStep) holdStep.classList.remove("hidden");
-    const hp = document.getElementById("holdPrompt");
-    if (hp) hp.textContent = lang === "ar" ? "للكبار فقط: اضغط مع الاستمرار ٣ ثوانٍ." : "For grown-ups: press and hold the button for 3 seconds.";
-    const hl = document.getElementById("holdBtnLabel");
-    if (hl) hl.textContent = lang === "ar" ? "اضغط مطولاً ٣ ثوانٍ" : "Hold 3s";
+    document.getElementById("holdStep").classList.remove("hidden");
+    document.getElementById("holdPrompt").textContent = lang === "ar"
+      ? "للكبار فقط: اضغط مع الاستمرار ٣ ثوانٍ."
+      : "For grown-ups: press and hold the button for 3 seconds.";
+    document.getElementById("holdBtnLabel").textContent = lang === "ar" ? "اضغط مطولاً ٣ ثوانٍ" : "Hold 3s";
     document.getElementById("gateStep").classList.add("hidden");
     document.getElementById("subStep").classList.add("hidden");
     document.getElementById("parentModal").classList.remove("hidden");
@@ -553,28 +753,30 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     saveState();
-    updateStaticLabels();
-    const sBtn = document.getElementById("soundBtn");
-    if (sBtn) {
-      sBtn.textContent = window.LittleOmarSFX?.isMuted() ? "🔇" : "🔊";
-      sBtn.onclick = () => { sBtn.textContent = window.LittleOmarSFX.toggleMute() ? "🔇" : "🔊"; };
-    }
+    updateStaticChrome();
+
+    document.getElementById("homeBtn").onclick = () => {
+      window.LittleOmarSFX?.click();
+      setView("home");
+    };
+    document.getElementById("soundBtn").onclick = () => {
+      const muted = window.LittleOmarSFX.toggleMute();
+      document.getElementById("soundBtn").innerHTML = soundIconSVG(muted);
+    };
     document.getElementById("langBtn").onclick = () => {
       window.LittleOmarSFX?.click();
       lang = lang === "en" ? "ar" : "en";
       document.documentElement.lang = lang;
       document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
       document.body.classList.toggle("rtl", lang === "ar");
-      updateStaticLabels();
-      renderLevels();
-      renderGame();
-      renderShadowGame();
+      setView(view);
     };
-    document.getElementById("subOpenBtn").onclick = openParentGate;
-    document.getElementById("closeModalBtn").onclick = () => {
-      stopHold();
-      document.getElementById("parentModal").classList.add("hidden");
-    };
+    document.getElementById("parentBtn").onclick = openParentGate;
+    document.getElementById("closeModalBtn").onclick = closeParentModal;
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeParentModal();
+    });
+
     const holdBtn = document.getElementById("holdGateBtn");
     if (holdBtn) {
       const startHold = (e) => {
@@ -603,6 +805,7 @@
       holdBtn.addEventListener("pointerleave", stopHold);
       holdBtn.addEventListener("pointercancel", stopHold);
     }
+
     document.getElementById("gateCheckBtn").onclick = () => {
       const val = parseInt(document.getElementById("gateInput").value, 10);
       if (val === gateAnswer) {
@@ -610,46 +813,38 @@
         document.getElementById("gateStep").classList.add("hidden");
         document.getElementById("subStep").classList.remove("hidden");
       } else {
-        chime(false);
+        window.LittleOmarSFX?.wrong(lang);
         const err = document.getElementById("gateError");
         err.textContent = lang === "ar" ? "جرّب مرة أخرى!" : "Try again!";
         err.classList.remove("hidden");
       }
     };
-    const resetLvlBtn = document.getElementById("resetLvlBtn");
-    if (resetLvlBtn) {
-      resetLvlBtn.onclick = () => {
-        const lvl = LEVELS.find((x) => x.lvl === activeLvl) || LEVELS[0];
-        if (lvl) {
-          lvl.tasks.forEach((t) => completedTasks.delete(t.id));
-          completedLevels.delete(lvl.lvl);
-        }
-        selectedTileId = null;
-        saveState();
-        document.getElementById("parentModal").classList.add("hidden");
-        showToast(lang === "ar" ? "أعيد المستوى بدون نجوم إضافية." : "Level reset (no extra stars on replay).");
-        renderLevels();
-        renderGame();
-      };
-    }
-    const resetAllBtn = document.getElementById("resetAllBtn");
-    if (resetAllBtn) {
-      resetAllBtn.onclick = () => {
-        completedLevels.clear();
-        completedTasks.clear();
-        starredTasks.clear();
-        stars = 0;
-        activeLvl = 1;
-        selectedTileId = null;
-        saveState();
-        document.getElementById("parentModal").classList.add("hidden");
-        showToast(lang === "ar" ? "تم إعادة تعيين التقدم." : "Progress reset.");
-        renderLevels();
-        renderGame();
-      };
-    }
-    renderLevels();
-    renderGame();
-    renderShadowGame();
+
+    document.getElementById("resetLvlBtn").onclick = () => {
+      const lvl = LEVELS.find((x) => x.lvl === activeLvl) || LEVELS[0];
+      if (lvl) {
+        lvl.tasks.forEach((t) => completedTasks.delete(t.id));
+        completedLevels.delete(lvl.lvl);
+      }
+      saveState();
+      closeParentModal();
+      showToast(lang === "ar" ? "أعيد المستوى بدون نجوم إضافية." : "Level reset (no extra stars on replay).");
+      setView(view);
+    };
+
+    document.getElementById("resetAllBtn").onclick = () => {
+      completedLevels.clear();
+      completedTasks.clear();
+      starredTasks.clear();
+      stickers.clear();
+      stars = 0;
+      activeLvl = 1;
+      saveState();
+      closeParentModal();
+      showToast(lang === "ar" ? "تم إعادة تعيين التقدم." : "Progress reset.");
+      setView("home");
+    };
+
+    setView("home");
   });
 })();

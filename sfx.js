@@ -154,7 +154,8 @@
       playClip(id, lang, text);
     },
     wrong(lang = "en") {
-      tone(290, 0.00, 0.15, "sine", 0.20, 230);
+      // Gentle curious upward bop (never a harsh buzzer)
+      tone(330, 0.00, 0.14, "sine", 0.16, 392);
       const list = lang === "ar" ? TRY_AR : TRY_EN;
       const [id, text] = list[Math.floor(Math.random() * list.length)];
       playClip(id, lang, text);

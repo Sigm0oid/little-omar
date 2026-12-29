@@ -7,8 +7,8 @@ window.LITTLE_OMAR_LEVELS = (function () {
       lvl: 1, title_en: "Level 1: Tidy Bookshelf", title_ar: "المستوى ١: رف الكتب",
       type: "sort", free: true,
       zones: [
-        { id: "shelf", label_en: "📚 Top Bookshelf", label_ar: "📚 الرف العلوي" },
-        { id: "toybox", label_en: "🧸 Toy Box", label_ar: "🧸 صندوق الألعاب" }
+        { id: "shelf", label_en: "Top Bookshelf", label_ar: "الرف العلوي" },
+        { id: "toybox", label_en: "Toy Box", label_ar: "صندوق الألعاب" }
       ],
       items: [
         ["📘", "Story Book", "قصة", "shelf"], ["🚗", "Toy Car", "سيارة", "toybox"],
@@ -22,8 +22,8 @@ window.LITTLE_OMAR_LEVELS = (function () {
       lvl: 2, title_en: "Level 2: Clean After Play", title_ar: "المستوى ٢: الترتيب بعد اللعب",
       type: "sort", free: true,
       zones: [
-        { id: "toybox", label_en: "📦 Toy Chest", label_ar: "📦 صندوق الألعاب" },
-        { id: "laundry", label_en: "🧺 Laundry Basket", label_ar: "🧺 سلة الغسيل" }
+        { id: "toybox", label_en: "Toy Chest", label_ar: "صندوق الألعاب" },
+        { id: "laundry", label_en: "Laundry Basket", label_ar: "سلة الغسيل" }
       ],
       items: [
         ["🧦", "Socks", "جوارب", "laundry"], ["🚂", "Train", "قطار", "toybox"],
@@ -37,8 +37,8 @@ window.LITTLE_OMAR_LEVELS = (function () {
       lvl: 3, title_en: "Level 3: Kind Heart Choices", title_ar: "المستوى ٣: اختيارات القلب الطيب",
       type: "sort", free: false,
       zones: [
-        { id: "good", label_en: "💖 Kind Deed", label_ar: "💖 عمل طيب" },
-        { id: "laundry", label_en: "✋ Wait & Fix", label_ar: "✋ انتظر وأصلح" }
+        { id: "good", label_en: "Kind Deed", label_ar: "عمل طيب" },
+        { id: "laundry", label_en: "Wait & Fix", label_ar: "انتظر وأصلح" }
       ],
       items: [
         ["😊", "Smile", "ابتسامة", "good"], ["😠", "Shout", "صراخ", "laundry"],
@@ -52,8 +52,8 @@ window.LITTLE_OMAR_LEVELS = (function () {
       lvl: 4, title_en: "Level 4: Bismillah & Alhamdulillah", title_ar: "المستوى ٤: بسم الله والحمد لله",
       type: "sort", free: false,
       zones: [
-        { id: "shelf", label_en: "🍽️ Before: Bismillah", label_ar: "🍽️ قبل: بسم الله" },
-        { id: "laundry", label_en: "🌟 After: Alhamdulillah", label_ar: "🌟 بعد: الحمد لله" }
+        { id: "shelf", label_en: "Before: Bismillah", label_ar: "قبل: بسم الله" },
+        { id: "laundry", label_en: "After: Alhamdulillah", label_ar: "بعد: الحمد لله" }
       ],
       items: [
         ["🍎", "First bite", "بداية الأكل", "shelf"], ["🥛", "Cup finished", "انتهى الحليب", "laundry"],
@@ -67,8 +67,8 @@ window.LITTLE_OMAR_LEVELS = (function () {
       lvl: 5, title_en: "Level 5: Kitchen Helpers", title_ar: "المستوى ٥: مساعد المطبخ",
       type: "sort", free: false,
       zones: [
-        { id: "shelf", label_en: "🍎 Fruit Bowl", label_ar: "🍎 طبق الفواكه" },
-        { id: "toybox", label_en: "🗑️ Compost Bin", label_ar: "🗑️ سلة المهملات" }
+        { id: "shelf", label_en: "Fruit Bowl", label_ar: "طبق الفواكه" },
+        { id: "toybox", label_en: "Compost Bin", label_ar: "سلة السماد" }
       ],
       items: [
         ["🍌", "Banana", "موزة", "shelf"], ["🍂", "Dry Leaf", "ورقة جافة", "toybox"],
@@ -82,8 +82,8 @@ window.LITTLE_OMAR_LEVELS = (function () {
       lvl: 6, title_en: "Level 6: Nature Care (Amanah)", title_ar: "المستوى ٦: حب الطبيعة والأمانة",
       type: "sort", free: false,
       zones: [
-        { id: "good", label_en: "🌱 Helps Earth", label_ar: "🌱 يحمي الأرض" },
-        { id: "laundry", label_en: "🧹 Pick Up!", label_ar: "🧹 نظّف!" }
+        { id: "good", label_en: "Helps Earth", label_ar: "يحمي الأرض" },
+        { id: "laundry", label_en: "Pick Up!", label_ar: "نظّف!" }
       ],
       items: [
         ["🌳", "Water Tree", "سقي شجرة", "good"], ["🛍️", "Plastic Bag", "كيس بلاستيك", "laundry"],
@@ -97,8 +97,8 @@ window.LITTLE_OMAR_LEVELS = (function () {
       lvl: 7, title_en: "Level 7: Greeting & Manners", title_ar: "المستوى ٧: التحية والآداب",
       type: "sort", free: false,
       zones: [
-        { id: "shelf", label_en: "👋 Salam / Hello", label_ar: "👋 السلام عليكم" },
-        { id: "toybox", label_en: "🙏 JazakAllah / Thanks", label_ar: "🙏 جزاك الله خيراً" }
+        { id: "shelf", label_en: "Salam / Hello", label_ar: "السلام عليكم" },
+        { id: "toybox", label_en: "JazakAllah / Thanks", label_ar: "جزاك الله خيراً" }
       ],
       items: [
         ["🚪", "Enter Home", "دخول البيت", "shelf"], ["🎁", "Get a Gift", "أخذ هدية", "toybox"],
@@ -112,8 +112,8 @@ window.LITTLE_OMAR_LEVELS = (function () {
       lvl: 8, title_en: "Level 8: Bedroom Night Routine", title_ar: "المستوى ٨: روتين النوم",
       type: "sort", free: false,
       zones: [
-        { id: "shelf", label_en: "🌙 Bedtime Ready", label_ar: "🌙 وقت النوم" },
-        { id: "toybox", label_en: "☀️ Daytime Play", label_ar: "☀️ وقت اللعب" }
+        { id: "shelf", label_en: "Bedtime Ready", label_ar: "وقت النوم" },
+        { id: "toybox", label_en: "Daytime Play", label_ar: "وقت اللعب" }
       ],
       items: [
         ["🪥", "Brush Teeth", "تنظيف الأسنان", "shelf"], ["🛴", "Scooter", "سكوتر", "toybox"],
@@ -127,8 +127,8 @@ window.LITTLE_OMAR_LEVELS = (function () {
       lvl: 9, title_en: "Level 9: Mosque & Prayer Ready", title_ar: "المستوى ٩: الاستعداد للصلاة",
       type: "sort", free: false,
       zones: [
-        { id: "shelf", label_en: "🕌 Ready for Salah", label_ar: "🕌 مستعد للصلاة" },
-        { id: "laundry", label_en: "🧼 Clean First", label_ar: "🧼 نظّف أولاً" }
+        { id: "shelf", label_en: "Ready for Salah", label_ar: "مستعد للصلاة" },
+        { id: "laundry", label_en: "Clean First", label_ar: "نظّف أولاً" }
       ],
       items: [
         ["🧼", "Make Wudu", "الوضوء", "shelf"], ["🥾", "Muddy Shoes", "حذاء متسخ", "laundry"],
@@ -142,8 +142,8 @@ window.LITTLE_OMAR_LEVELS = (function () {
       lvl: 10, title_en: "Level 10: Little Omar Champion", title_ar: "المستوى ١٠: بطل عمر الصغير",
       type: "sort", free: false,
       zones: [
-        { id: "good", label_en: "🏆 Good Hero Habit", label_ar: "🏆 عادة البطل" },
-        { id: "laundry", label_en: "💭 Try Again", label_ar: "💭 حاول مجدداً" }
+        { id: "good", label_en: "Good Hero Habit", label_ar: "عادة البطل" },
+        { id: "laundry", label_en: "Try Again", label_ar: "حاول مجدداً" }
       ],
       items: [
         ["🗣️", "Tell Truth", "قول الصدق", "good"], ["🤥", "Hide Mistake", "إخفاء الخطأ", "laundry"],

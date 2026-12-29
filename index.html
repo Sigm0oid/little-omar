@@ -1,42 +1,66 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#868A7F" />
-  <title>Little Omar — 100+ Tasks (Ages 2–5)</title>
+  <meta name="theme-color" content="#F2C14E" />
+  <title>Little Omar — Ages 2–5</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
+<body data-view="home" data-theme="home">
+  <!-- Fixed clipped layer for celebratory confetti & star bursts (never triggers overflow) -->
+  <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+
+  <!-- Background decorative environment layer (sunbeams, hills, arches, twilight stars) -->
+  <div class="scene-bg" aria-hidden="true"></div>
+
   <div class="app">
     <header class="topbar">
-      <div class="brand">
-        <strong class="brand-title">Little Omar</strong>
-        <span class="badge" id="ageBadge">Ages 2–5</span>
+      <div class="topbar-start">
+        <button id="homeBtn" type="button" class="icon-btn hidden" aria-label="Home Map" title="Home">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="dir-arrow" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+        <div id="brandAvatar" class="brand-avatar" aria-hidden="true"></div>
+        <strong id="brandTitle" class="brand-title">Little Omar</strong>
       </div>
-      <div class="topbar-actions">
-        <span id="progressPill" class="badge">0 / 100</span>
-        <span id="starPill" class="badge">⭐ 0</span>
-        <button id="soundBtn" type="button" class="btn btn-icon" aria-label="Toggle sound" title="Toggle Sound">🔊</button>
-        <button id="langBtn" type="button" class="btn btn-gold">العربية</button>
-        <button id="subOpenBtn" type="button" class="btn btn-crimson">Parents</button>
+
+      <div class="topbar-center">
+        <div id="starCounter" class="star-counter" aria-label="Stars earned">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z" fill="#F2C14E" stroke="#C89322" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+          <span id="starCountNum" dir="ltr">0</span>
+        </div>
+      </div>
+
+      <div class="topbar-end">
+        <button id="soundBtn" type="button" class="icon-btn" aria-label="Toggle sound" title="Sound"></button>
+        <button id="langBtn" type="button" class="icon-btn icon-btn-lang" aria-label="Switch language">ع</button>
+        <button id="parentBtn" type="button" class="icon-btn icon-btn-muted" aria-label="Parents" title="Parents">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="3"/>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          </svg>
+        </button>
       </div>
     </header>
 
-    <div class="global-progress" aria-label="Overall progress">
-      <div class="global-progress-fill" id="globalProgressFill"></div>
-    </div>
+    <main class="main-stage">
+      <!-- HOME / MAP VIEW -->
+      <section id="viewHome" class="view view-home" aria-label="Home"></section>
 
-    <section class="card" id="levelsSection">
-      <div class="section-head">
-        <h2 id="levelsHeading" class="section-title">10 Levels • 100 Tasks</h2>
-      </div>
-      <div id="levelGrid" class="pack-grid"></div>
-    </section>
+      <!-- PLAY (SINGLE-ITEM SORTING) VIEW -->
+      <section id="viewPlay" class="view view-play hidden" aria-label="Play"></section>
 
-    <section id="shadowStage" class="card"></section>
-    <section id="gameStage" class="card"></section>
+      <!-- SHADOW MATCH VIEW -->
+      <section id="viewShadow" class="view view-shadow hidden" aria-label="Shadow Match"></section>
+
+      <!-- STICKER BOOK VIEW -->
+      <section id="viewStickers" class="view view-stickers hidden" aria-label="Stickers"></section>
+    </main>
 
     <footer dir="rtl" class="site-footer">
       هذا العمل صدقة جارية على روح والدي محمد وملاكي الصغير عمر 🤲
@@ -45,42 +69,54 @@
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
+  <!-- Grown-up Gate Modal (3s press-and-hold + math check) -->
   <div id="parentModal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="parentTitle">
     <div class="modal">
       <div class="modal-head">
-        <h2 id="parentTitle" style="margin:0;">Parent Zone 🔒</h2>
-        <button id="closeModalBtn" type="button" class="btn btn-icon" aria-label="Close">✕</button>
+        <h2 id="parentTitle" class="modal-title">Parent Zone</h2>
+        <button id="closeModalBtn" type="button" class="icon-btn icon-btn-close" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
       </div>
       <div id="holdStep">
-        <p id="holdPrompt" style="font-size:14px; margin-top:0;">For grown-ups: press and hold the button for 3 seconds.</p>
-        <button id="holdGateBtn" type="button" class="btn btn-gold hold-btn">
+        <p id="holdPrompt" class="modal-copy">For grown-ups: press and hold the button for 3 seconds.</p>
+        <button id="holdGateBtn" type="button" class="cta-btn cta-saffron hold-btn">
           <span id="holdBtnLabel">Hold 3s</span>
           <span class="hold-bar" id="holdBar"></span>
         </button>
       </div>
       <div id="gateStep" class="hidden">
-        <p id="gatePrompt">Quick check for grown-ups! What is <strong id="gateQuestion"></strong></p>
+        <p id="gatePrompt" class="modal-copy">Quick check for grown-ups! What is <strong id="gateQuestion" dir="ltr"></strong></p>
         <div class="gate-row">
           <input id="gateInput" type="number" inputmode="numeric" class="gate-input" aria-label="Answer" />
-          <button id="gateCheckBtn" type="button" class="btn btn-gold">Enter</button>
+          <button id="gateCheckBtn" type="button" class="cta-btn cta-teal">OK</button>
         </div>
         <p id="gateError" class="gate-error hidden"></p>
       </div>
       <div id="subStep" class="hidden">
-        <p id="freeNotice" style="font-size:14px; margin-top:0;">Little Omar is 100% free as a Sadaqah Jariyah — no ads, no subscriptions, no paid tiers.</p>
+        <p id="freeNotice" class="modal-copy">Little Omar is 100% free as a Sadaqah Jariyah — no ads, no subscriptions, no paid tiers.</p>
         <div class="tier tier-reset">
-          <div><strong id="resetLvlTitle">Reset This Level</strong><div id="resetLvlDesc" style="font-size:12px;">Replay current level without adding extra stars</div></div>
-          <button id="resetLvlBtn" type="button" class="btn">Replay</button>
+          <div>
+            <strong id="resetLvlTitle">Reset This Level</strong>
+            <div id="resetLvlDesc" class="tier-sub">Replay current level without adding extra stars</div>
+          </div>
+          <button id="resetLvlBtn" type="button" class="tier-btn">Replay</button>
         </div>
         <div class="tier tier-reset">
-          <div><strong id="resetAllTitle">Reset Progress</strong><div id="resetAllDesc" style="font-size:12px;">Clear all stars &amp; completed levels</div></div>
-          <button id="resetAllBtn" type="button" class="btn">Reset</button>
+          <div>
+            <strong id="resetAllTitle">Reset Progress</strong>
+            <div id="resetAllDesc" class="tier-sub">Clear all stars &amp; completed levels</div>
+          </div>
+          <button id="resetAllBtn" type="button" class="tier-btn">Reset</button>
         </div>
       </div>
     </div>
   </div>
 
   <script src="sfx.js"></script>
+  <script src="omar_mascot.js"></script>
   <script src="shadow_art.js"></script>
   <script src="zone_art.js"></script>
   <script src="item_art.js"></script>
