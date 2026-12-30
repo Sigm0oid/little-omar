@@ -1071,3 +1071,657 @@ body[data-theme="lvl-8"] .item-shadow {
 
 .hidden { display: none !important; }
 .rtl { direction: rtl; font-family: "Geeza Pro", "Noto Naskh Arabic", sans-serif; }
+
+/* ============================================================================
+ * T3 — Garden Trail + Pastel Tiles (Hybrid) + Bottom Pill Nav + Jigsaw Puzzles
+ * ============================================================================ */
+:root {
+  --sky-top: #C7ECFC;
+  --sky-horizon: #FFF6E3;
+  --meadow-soft: #B5DFAB;
+  --meadow-main: #84C676;
+  --trail-fill: #E6C79C;
+  --trail-edge: #C9A06E;
+  --trail-stone: #FFF3DA;
+  --tile-mint: #BCEEEB;
+  --tile-peach: #FCD8BA;
+  --tile-butter: #FFE08A;
+  --tile-sage: #C9EBB8;
+  --tile-blush: #FADCD9;
+  --tile-sky: #D5EFFB;
+  --canvas-inner: #FFFDF7;
+  --nav-bg: rgba(255, 255, 255, 0.95);
+  --nav-active-bg: #BCEEEB;
+  --nav-active-fg: #186E68;
+  --nav-inactive: #634937;
+}
+
+body[data-theme="home"] {
+  --bg-grad: linear-gradient(180deg, #C7ECFC 0%, #EBF7FD 26%, #FFF6E3 44%, #B5DFAB 62%, #84C676 100%);
+  --on-bg: #2D2218;
+  --on-bg-soft: #534030;
+}
+body[data-theme="puzzles"] {
+  --bg-grad: linear-gradient(180deg, #FFFDF7 0%, #FFF8EC 100%);
+  --on-bg: #3B2314;
+  --on-bg-soft: #634937;
+}
+body[data-theme="stickers"] {
+  --bg-grad: linear-gradient(180deg, #FFFDF7 0%, #FFF6E3 100%);
+  --on-bg: #3B2314;
+  --on-bg-soft: #634937;
+}
+
+/* ---------- Floating White Bottom Pill Nav (viewport-fixed above footer) ---------- */
+.bottom-pill {
+  position: fixed;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  gap: 3px;
+  width: min(calc(100% - 16px), 420px);
+  margin: 0;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 26px rgba(32, 52, 46, 0.18), 0 2px 6px rgba(32, 52, 46, 0.10);
+}
+.bottom-pill__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 50px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nav-inactive);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.05;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease;
+}
+.bottom-pill__item:active {
+  transform: scale(0.94);
+}
+.bottom-pill__item[aria-current="page"] {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-fg);
+}
+.rtl .bottom-pill__item {
+  font-size: 11px;
+}
+
+/* Ensure exact single-line Arabic footer sits visibly below fixed bottom pill */
+.site-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 44;
+  padding: 4px 8px calc(5px + env(safe-area-inset-bottom, 0px));
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+  color: #3B2314;
+  background: rgba(255, 253, 247, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+body[data-theme="shadow"] .site-footer {
+  color: #FFFDF7;
+  background: rgba(48, 126, 121, 0.82);
+}
+body[data-theme="home"] .site-footer {
+  color: #263B23;
+  background: rgba(235, 248, 228, 0.86);
+}
+@media (max-width: 410px) {
+  .site-footer {
+    font-size: 10.5px;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Generous bottom clearance so scrollable content never hides behind fixed pill + footer */
+.main-stage {
+  padding-bottom: 112px;
+}
+body[data-view="play"] .main-stage {
+  padding-bottom: 42px;
+}
+.view-stickers {
+  padding-bottom: 24px;
+}
+
+/* ---------- Home: T3 Soft Garden Trail ---------- */
+.view-home {
+  padding-top: 2px;
+  padding-bottom: 6px;
+}
+.trail-hero {
+  position: relative;
+  max-width: 520px;
+  margin: 0 auto 2px;
+  padding: 2px 10px 0;
+}
+.trail-clouds {
+  position: absolute;
+  inset: -6px 0 auto 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.trail-clouds svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.trail-omar-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.trail-omar-row .omar-hero-wrap {
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 10px rgba(45, 34, 24, 0.12));
+}
+.trail-cur-pill {
+  flex: 1;
+  max-width: 248px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 20px rgba(31, 79, 75, 0.14), 0 3px 0 rgba(47, 168, 160, 0.25);
+  cursor: pointer;
+  text-align: start;
+  color: #3B2314;
+  transition: transform 0.14s ease;
+}
+.trail-cur-pill:active {
+  transform: scale(0.96);
+}
+.trail-cur-badge {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #2FA8A0;
+  color: #FFFFFF;
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.16);
+}
+.trail-cur-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.trail-cur-text strong {
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.trail-cur-text small {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1F7F78;
+}
+
+.trail-stage {
+  position: relative;
+  width: min(100%, 440px);
+  height: 860px;
+  margin: 0 auto 24px;
+}
+.trail-svg-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+.rtl .trail-svg-bg {
+  transform: scaleX(-1);
+}
+.trail-nodes {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+}
+.trail-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.trail-node:active {
+  transform: translate(-50%, -50%) scale(0.92);
+}
+.trail-circle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 4px solid #2FA8A0;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 7px 0 rgba(59, 35, 20, 0.14), 0 10px 18px rgba(38, 66, 36, 0.22);
+}
+.trail-node.current .trail-circle {
+  width: 68px;
+  height: 68px;
+  box-shadow: 0 0 0 7px rgba(255, 255, 255, 0.65), 0 8px 0 rgba(59, 35, 20, 0.16), 0 12px 22px rgba(31, 79, 75, 0.26);
+  animation: trailPulse 2.2s ease-in-out infinite;
+}
+@keyframes trailPulse {
+  0%, 100% { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.58), 0 8px 0 rgba(59, 35, 20, 0.16); }
+  50% { box-shadow: 0 0 0 10px rgba(255, 255, 255, 0.28), 0 8px 0 rgba(59, 35, 20, 0.16); }
+}
+.trail-num {
+  font-size: 23px;
+  font-weight: 900;
+  line-height: 1;
+}
+.trail-label {
+  padding: 2px 9px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #3B2314;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
+  max-width: 146px;
+  box-shadow: 0 2px 6px rgba(38, 66, 36, 0.14);
+}
+.trail-node .lvl-mini-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 2px 5px rgba(38, 66, 36, 0.12);
+}
+
+/* Pastel color-block polish on Sorting & Sticker views */
+.view-play .zone-card {
+  border-radius: 24px;
+  box-shadow: 0 4px 0 rgba(59, 35, 20, 0.1);
+}
+.view-play .zone-card:nth-child(1) {
+  background: #BCEEEB;
+}
+.view-play .zone-card:nth-child(2) {
+  background: #FCD8BA;
+}
+.view-stickers .sticker-tile.unlocked {
+  background: #FFE08A;
+  border-color: transparent;
+}
+.view-stickers .sticker-tile.unlocked:nth-child(3n+2) {
+  background: #BCEEEB;
+}
+.view-stickers .sticker-tile.unlocked:nth-child(3n+3) {
+  background: #C9EBB8;
+}
+
+/* ---------- Islamic Picture-Tile Jigsaw Puzzles ---------- */
+.view-puzzles {
+  width: min(100%, 860px);
+  margin: 0 auto;
+  padding: 4px 10px 8px;
+}
+.pz-gallery-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 4px 4px 0;
+}
+.pz-omar-mini {
+  flex-shrink: 0;
+}
+.pz-heading {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+  color: #3B2314;
+  line-height: 1.15;
+}
+.pz-sub {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #634937;
+}
+.pz-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+@media (min-width: 720px) {
+  .pz-gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+.pz-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 10px 9px;
+  border: 0;
+  border-radius: 22px;
+  cursor: pointer;
+  color: #3B2314;
+  box-shadow: 0 5px 0 rgba(59, 35, 20, 0.09);
+  transition: transform 0.14s ease;
+  overflow: hidden;
+}
+.pz-tile:active {
+  transform: scale(0.96);
+}
+.pz-tile-art {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.45);
+}
+.pz-tile-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pz-tile-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  margin-inline-end: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #3B2314;
+  font-size: 10.5px;
+  font-weight: 900;
+  vertical-align: middle;
+}
+.pz-tile.solved .pz-tile-badge {
+  background: #5F995B;
+  color: #FFFFFF;
+}
+.pz-tile-title {
+  margin-top: 7px;
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+  color: #3B2314;
+}
+
+/* Active Puzzle Play Screen */
+.pz-play-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.pz-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.pz-chip-btn {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #3B2314;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(59, 35, 20, 0.12);
+}
+.pz-pills {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 2px;
+}
+.pz-switch-pill {
+  min-width: 38px;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #F3EBD8;
+  color: #634937;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+.pz-switch-pill.done {
+  background: #C9EBB8;
+  color: #2F662B;
+}
+.pz-switch-pill.active {
+  background: #2FA8A0;
+  color: #FFFFFF;
+  box-shadow: 0 3px 0 #1F7F78;
+}
+.pz-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.pz-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pz-scene-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: #3B2314;
+  line-height: 1.15;
+}
+.pz-pips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.pz-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+@media (min-width: 820px) {
+  .pz-stage {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+  }
+}
+.pz-board-wrap {
+  width: min(306px, calc(100vw - 32px));
+  aspect-ratio: 1 / 1;
+  border-radius: 24px;
+  box-shadow: 0 10px 24px rgba(59, 35, 20, 0.16), 0 5px 0 #B59F7E;
+  background: #D8C8AE;
+  overflow: hidden;
+  transition: transform 0.35s ease;
+}
+.pz-board-wrap.complete {
+  animation: pzCelebratePop 0.55s ease;
+}
+@keyframes pzCelebratePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.035); }
+  100% { transform: scale(1); }
+}
+.pz-board-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+.pz-hint-halo {
+  animation: pzHintPulse 1.2s ease-in-out infinite;
+}
+@keyframes pzHintPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+.pz-full-reveal {
+  animation: pzFadeIn 0.35s ease forwards;
+}
+@keyframes pzFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pz-tray {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: min(306px, calc(100vw - 32px));
+}
+@media (min-width: 820px) {
+  .pz-board-wrap {
+    width: 340px;
+  }
+  .pz-tray {
+    width: 248px;
+    gap: 12px;
+  }
+}
+.pz-tray-slot {
+  height: 102px;
+  border: 2.5px solid transparent;
+  border-radius: 20px;
+  background: rgba(244, 236, 221, 0.52);
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.pz-tray-slot:active {
+  transform: scale(0.95);
+}
+.pz-tray-slot.selected {
+  border-color: #F2C14E;
+  background: #FFF6DC;
+  box-shadow: 0 0 0 4px rgba(242, 193, 78, 0.32);
+}
+.pz-tray-slot.placed {
+  background: #E4F5DF;
+  cursor: default;
+}
+.pz-tray-slot.dragging-source {
+  opacity: 0.32;
+}
+.pz-slot-check {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #5F995B;
+  color: #FFFFFF;
+  font-size: 20px;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+}
+.pz-piece-svg {
+  max-width: 100%;
+  max-height: 100%;
+  filter: drop-shadow(0 4px 6px rgba(59, 35, 20, 0.22));
+  pointer-events: none;
+}
+.pz-drag-ghost {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(1.06);
+  filter: drop-shadow(0 14px 22px rgba(59, 35, 20, 0.32));
+}
+
+.pz-complete-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  width: min(306px, calc(100vw - 32px));
+  border-radius: 22px;
+  background: #FFE8A3;
+  box-shadow: 0 5px 0 #DFB54B;
+}
+.pz-complete-msg {
+  font-size: 16px;
+  font-weight: 900;
+  color: #3B2314;
+  text-align: center;
+}
+.pz-complete-actions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.pz-complete-actions .cta-btn {
+  flex: 1;
+  min-height: 52px;
+  font-size: 14px;
+  padding: 8px 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail-node.current .trail-circle,
+  .pz-hint-halo,
+  .pz-board-wrap.complete {
+    animation: none !important;
+  }
+}

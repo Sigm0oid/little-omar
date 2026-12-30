@@ -6,7 +6,7 @@
   const STICKERS_KEY = "little_omar_stickers_v1";
 
   let lang = "en";
-  let view = "home"; // "home" | "play" | "shadow" | "stickers"
+  let view = "home"; // "home" | "play" | "puzzles" | "shadow" | "stickers"
   let completedLevels = new Set(safeJSON(localStorage.getItem(DONE_KEY), []));
   let completedTasks = new Set(safeJSON(localStorage.getItem(TASKS_DONE_KEY), []));
   let starredTasks = new Set(safeJSON(localStorage.getItem(STARRED_TASKS_KEY), []));
@@ -176,14 +176,38 @@
     const homeBtn = document.getElementById("homeBtn");
     const showBack = view !== "home";
     homeBtn.classList.toggle("hidden", !showBack);
-    avatar.classList.toggle("hidden", showBack);
+    avatar.classList.toggle("hidden", true);
+
+    // Floating bottom pill nav labels, active state & hide during active sorting Play
+    const pill = document.getElementById("bottomPill");
+    if (pill) {
+      pill.classList.toggle("hidden", view === "play");
+      // Hide redundant topbar lock icon when bottom pill (with Parents tab) is visible
+      const parentBtn = document.getElementById("parentBtn");
+      if (parentBtn) parentBtn.classList.toggle("hidden", view !== "play");
+      const labels = lang === "ar"
+        ? { nav_home: "الرئيسية", nav_puzzles: "الألغاز", nav_shadows: "الظلال", nav_stickers: "الملصقات", nav_parents: "الأهل" }
+        : { nav_home: "Home", nav_puzzles: "Puzzles", nav_shadows: "Shadows", nav_stickers: "Stickers", nav_parents: "Parents" };
+      pill.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        if (labels[key]) el.textContent = labels[key];
+      });
+      pill.querySelectorAll("[data-nav]").forEach((btn) => {
+        const nav = btn.dataset.nav;
+        if (nav === view) btn.setAttribute("aria-current", "page");
+        else btn.removeAttribute("aria-current");
+      });
+    }
   }
 
   function setView(nextView) {
     clearIdle();
+    if (view === "puzzles" && nextView !== "puzzles") {
+      window.LittleOmarPuzzleGame?.destroy?.();
+    }
     view = nextView;
     document.body.dataset.view = nextView;
-    ["viewHome", "viewPlay", "viewShadow", "viewStickers"].forEach((id) => {
+    ["viewHome", "viewPlay", "viewPuzzles", "viewShadow", "viewStickers"].forEach((id) => {
       document.getElementById(id)?.classList.add("hidden");
     });
     updateStaticChrome();
@@ -195,6 +219,16 @@
     } else if (nextView === "play") {
       document.getElementById("viewPlay").classList.remove("hidden");
       renderPlay();
+    } else if (nextView === "puzzles") {
+      document.body.dataset.theme = "puzzles";
+      document.getElementById("viewPuzzles").classList.remove("hidden");
+      window.LittleOmarPuzzleGame?.mount(document.getElementById("viewPuzzles"), {
+        getLang: () => lang,
+        addStars: (n) => { stars += n; saveState(); },
+        showToast,
+        starBurstAt,
+        launchConfetti
+      });
     } else if (nextView === "shadow") {
       document.body.dataset.theme = "shadow";
       document.getElementById("viewShadow").classList.remove("hidden");
@@ -286,35 +320,90 @@
     el.addEventListener("pointercancel", () => cleanup());
   }
 
-  // ---------- HOME / PLAY-FIRST MAP VIEW ----------
+  // ---------- HOME / T3 SOFT GARDEN TRAIL ----------
+  const PASTEL_NODES = {
+    1: "#BCEEEB", 2: "#FCD8BA", 3: "#FFE08A", 4: "#C9EBB8", 5: "#FADCD9",
+    6: "#D5EFFB", 7: "#FCD8BA", 8: "#D5EFFB", 9: "#BCEEEB", 10: "#FFE08A"
+  };
+
   function renderHome() {
     const mount = document.getElementById("viewHome");
     if (!mount) return;
     const playLabel = lang === "ar" ? "العب الآن" : "Play";
-    const shadowLabel = lang === "ar" ? "الظلال" : "Shadows";
-    const stickersLabel = lang === "ar" ? "الملصقات" : "Stickers";
-    const mapHeading = lang === "ar" ? "خريطة المستويات" : "Levels";
+    const curLvlObj = LEVELS.find((l) => l.lvl === activeLvl) || LEVELS[0];
+    const curTitle = curLvlObj ? shortLevelTitle(curLvlObj) : "";
+
+    // Evenly spaced S-curve coordinates (zero node/label collisions)
+    const nodeCoords = [
+      { x: 50, y: 6 },  { x: 74, y: 15.5 }, { x: 50, y: 25 }, { x: 26, y: 34.5 }, { x: 50, y: 44 },
+      { x: 74, y: 54 }, { x: 50, y: 63.5 }, { x: 26, y: 73 }, { x: 50, y: 82.5 }, { x: 50, y: 92.5 }
+    ];
 
     mount.innerHTML = `
-      <div class="home-hero">
-        <div class="omar-hero-wrap">${window.renderOmarMascot("idle", 128)}</div>
-        <div class="home-actions">
-          <button id="heroPlayBtn" type="button" class="cta-btn cta-teal home-play-btn">
-            <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" class="dir-arrow" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-            <span>${playLabel}</span>
-          </button>
-          <button id="heroShadowBtn" type="button" class="cta-btn cta-saffron home-sub-btn">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
-            <span>${shadowLabel}</span>
-          </button>
-          <button id="heroStickersBtn" type="button" class="cta-btn cta-coral home-sub-btn">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z"/></svg>
-            <span>${stickersLabel}</span>
+      <div class="trail-hero">
+        <div class="trail-clouds" aria-hidden="true">
+          <svg viewBox="0 0 390 90" preserveAspectRatio="xMidYMin slice">
+            <g fill="#FFFFFF" opacity="0.72">
+              <circle cx="148" cy="18" r="12"/><circle cx="164" cy="12" r="15"/><circle cx="180" cy="18" r="11"/><rect x="148" y="16" width="32" height="14" rx="7"/>
+              <circle cx="332" cy="22" r="12"/><circle cx="348" cy="16" r="15"/><circle cx="364" cy="22" r="11"/><rect x="332" y="20" width="32" height="14" rx="7"/>
+            </g>
+          </svg>
+        </div>
+        <div class="trail-omar-row">
+          <div class="omar-hero-wrap">${window.renderOmarMascot("cheer", 92)}</div>
+          <button id="heroPlayBtn" type="button" class="trail-cur-pill">
+            <span class="trail-cur-badge" dir="ltr">${activeLvl}</span>
+            <span class="trail-cur-text">
+              <strong>${curTitle}</strong>
+              <small>${playLabel} ›</small>
+            </span>
           </button>
         </div>
       </div>
-      <div class="map-heading">${mapHeading}</div>
-      <div id="levelMap" class="level-map"></div>
+
+      <div class="trail-stage">
+        <svg class="trail-svg-bg" viewBox="0 0 390 880" preserveAspectRatio="none" aria-hidden="true">
+          <!-- Decorative layered storybook meadow trees framing the sides (never overlapping nodes) -->
+          <g opacity="0.96">
+            <g transform="translate(34,132)">
+              <rect x="-6" y="10" width="12" height="28" rx="5" fill="#9A6E4B"/>
+              <circle cx="-12" cy="4" r="18" fill="#5F995B"/>
+              <circle cx="12" cy="5" r="17" fill="#5F995B"/>
+              <circle cx="0" cy="-12" r="22" fill="#6FB365"/>
+              <circle cx="-6" cy="-14" r="14" fill="#8CD07E" opacity="0.72"/>
+            </g>
+            <g transform="translate(352,334)">
+              <rect x="-6" y="10" width="12" height="30" rx="5" fill="#9A6E4B"/>
+              <circle cx="-14" cy="4" r="19" fill="#528E4F"/>
+              <circle cx="13" cy="6" r="18" fill="#528E4F"/>
+              <circle cx="0" cy="-12" r="24" fill="#64A95C"/>
+              <circle cx="-6" cy="-16" r="14" fill="#84C877" opacity="0.7"/>
+            </g>
+            <g transform="translate(34,548)">
+              <rect x="-6" y="10" width="12" height="28" rx="5" fill="#9A6E4B"/>
+              <circle cx="-12" cy="4" r="17" fill="#5F995B"/>
+              <circle cx="12" cy="5" r="17" fill="#5F995B"/>
+              <circle cx="0" cy="-11" r="21" fill="#72B668"/>
+              <circle cx="-5" cy="-14" r="13" fill="#92D485" opacity="0.7"/>
+            </g>
+            <g transform="translate(354,712)">
+              <rect x="-6" y="10" width="12" height="26" rx="5" fill="#9A6E4B"/>
+              <circle cx="-12" cy="4" r="17" fill="#528E4F"/>
+              <circle cx="11" cy="5" r="16" fill="#528E4F"/>
+              <circle cx="0" cy="-10" r="20" fill="#64A95C"/>
+              <circle cx="-5" cy="-13" r="12" fill="#86CB79" opacity="0.7"/>
+            </g>
+          </g>
+          <!-- Winding sandstone stepping-stone trail -->
+          <path d="M195,52 C305,90 315,170 235,216 C160,260 80,270 100,326 C122,385 288,412 288,476 C288,542 110,590 100,645 C92,695 195,728 195,818"
+            fill="none" stroke="#C9A06E" stroke-width="58" stroke-linecap="round"/>
+          <path d="M195,52 C305,90 315,170 235,216 C160,260 80,270 100,326 C122,385 288,412 288,476 C288,542 110,590 100,645 C92,695 195,728 195,818"
+            fill="none" stroke="#E6C79C" stroke-width="48" stroke-linecap="round"/>
+          <path d="M195,52 C305,90 315,170 235,216 C160,260 80,270 100,326 C122,385 288,412 288,476 C288,542 110,590 100,645 C92,695 195,728 195,818"
+            fill="none" stroke="#FFF3DA" stroke-width="6" stroke-dasharray="14 18" stroke-linecap="round" opacity="0.72"/>
+        </svg>
+        <div id="levelMap" class="trail-nodes"></div>
+      </div>
     `;
 
     mount.querySelector("#heroPlayBtn").onclick = () => {
@@ -322,34 +411,30 @@
       window.LittleOmarSFX?.click();
       setView("play");
     };
-    mount.querySelector("#heroShadowBtn").onclick = () => {
-      hasUserGesture = true;
-      window.LittleOmarSFX?.click();
-      setView("shadow");
-    };
-    mount.querySelector("#heroStickersBtn").onclick = () => {
-      hasUserGesture = true;
-      window.LittleOmarSFX?.click();
-      setView("stickers");
-    };
 
-    const grid = mount.querySelector("#levelMap");
-    LEVELS.forEach((lvl) => {
+    const nodesWrap = mount.querySelector("#levelMap");
+    LEVELS.forEach((lvl, idx) => {
       const done = completedLevels.has(lvl.lvl);
       const doneCount = lvl.tasks.filter((t) => completedTasks.has(t.id)).length;
       const isCurrent = lvl.lvl === activeLvl;
-      const col = LEVEL_COLORS[lvl.lvl] || "#2FA8A0";
+      const pastel = PASTEL_NODES[lvl.lvl] || "#BCEEEB";
+      const accent = LEVEL_COLORS[lvl.lvl] || "#2FA8A0";
+      const pos = nodeCoords[idx] || { x: 50, y: 10 + idx * 9 };
       const node = document.createElement("button");
       node.type = "button";
-      node.className = "lvl-node" + (done ? " done" : "") + (isCurrent ? " current" : "");
+      node.className = "trail-node" + (done ? " done" : "") + (isCurrent ? " current" : "");
+      node.style.left = `${lang === "ar" ? 100 - pos.x : pos.x}%`;
+      node.style.top = `${pos.y}%`;
       node.setAttribute("aria-label", `${lang === "ar" ? lvl.title_ar : lvl.title_en}`);
       const filledDots = Math.round((doneCount / lvl.taskCount) * 5);
       const dotsHTML = Array.from({ length: 5 }, (_, i) =>
         `<span class="lvl-mini-dot${i < filledDots ? " filled" : ""}"></span>`
       ).join("");
       node.innerHTML = `
-        <span class="lvl-num" style="background:${done ? "#5F995B" : col}" dir="ltr">${done ? "✓" : lvl.lvl}</span>
-        <span class="lvl-name">${shortLevelTitle(lvl)}</span>
+        <span class="trail-circle" style="background:${done ? "#C9EBB8" : pastel}; border-color:${done ? "#5F995B" : accent}" dir="ltr">
+          <span class="trail-num" style="color:${done ? "#2F662B" : "#3B2314"}">${done ? "✓" : lvl.lvl}</span>
+        </span>
+        <span class="trail-label">${shortLevelTitle(lvl)}</span>
         <span class="lvl-mini-dots" aria-hidden="true">${dotsHTML}</span>
       `;
       node.onclick = () => {
@@ -358,7 +443,7 @@
         activeLvl = lvl.lvl;
         setView("play");
       };
-      grid.appendChild(node);
+      nodesWrap.appendChild(node);
     });
   }
 
@@ -759,6 +844,18 @@
       window.LittleOmarSFX?.click();
       setView("home");
     };
+    document.querySelectorAll("#bottomPill [data-nav]").forEach((btn) => {
+      btn.onclick = () => {
+        hasUserGesture = true;
+        const nav = btn.dataset.nav;
+        if (nav === "parents") {
+          openParentGate();
+        } else {
+          window.LittleOmarSFX?.click();
+          setView(nav);
+        }
+      };
+    });
     document.getElementById("soundBtn").onclick = () => {
       const muted = window.LittleOmarSFX.toggleMute();
       document.getElementById("soundBtn").innerHTML = soundIconSVG(muted);
@@ -839,6 +936,7 @@
       stickers.clear();
       stars = 0;
       activeLvl = 1;
+      window.LittleOmarPuzzleGame?.resetAll?.();
       saveState();
       closeParentModal();
       showToast(lang === "ar" ? "تم إعادة تعيين التقدم." : "Progress reset.");

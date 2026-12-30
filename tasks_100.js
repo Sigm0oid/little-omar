@@ -4,7 +4,7 @@
 window.LITTLE_OMAR_LEVELS = (function () {
   const specs = [
     {
-      lvl: 1, title_en: "Level 1: Tidy Bookshelf", title_ar: "المستوى ١: رف الكتب",
+      lvl: 1, title_en: "Level 1: Tidy Our Books", title_ar: "المستوى ١: نرتّب كتبنا",
       type: "sort", free: true,
       zones: [
         { id: "shelf", label_en: "Top Bookshelf", label_ar: "الرف العلوي" },
@@ -19,7 +19,7 @@ window.LITTLE_OMAR_LEVELS = (function () {
       ]
     },
     {
-      lvl: 2, title_en: "Level 2: Clean After Play", title_ar: "المستوى ٢: الترتيب بعد اللعب",
+      lvl: 2, title_en: "Level 2: Tidy After Play", title_ar: "المستوى ٢: نرتّب بعد اللعب",
       type: "sort", free: true,
       zones: [
         { id: "toybox", label_en: "Toy Chest", label_ar: "صندوق الألعاب" },
@@ -38,7 +38,7 @@ window.LITTLE_OMAR_LEVELS = (function () {
       type: "sort", free: false,
       zones: [
         { id: "good", label_en: "Kind Deed", label_ar: "عمل طيب" },
-        { id: "laundry", label_en: "Wait & Fix", label_ar: "انتظر وأصلح" }
+        { id: "laundry", label_en: "Wait & Fix", label_ar: "نهدأ ونصلح" }
       ],
       items: [
         ["😊", "Smile", "ابتسامة", "good"], ["😠", "Shout", "صراخ", "laundry"],
@@ -109,7 +109,7 @@ window.LITTLE_OMAR_LEVELS = (function () {
       ]
     },
     {
-      lvl: 8, title_en: "Level 8: Bedroom Night Routine", title_ar: "المستوى ٨: روتين النوم",
+      lvl: 8, title_en: "Level 8: Cozy Bedtime Du'a", title_ar: "المستوى ٨: روتين النوم والدعاء",
       type: "sort", free: false,
       zones: [
         { id: "shelf", label_en: "Bedtime Ready", label_ar: "وقت النوم" },
@@ -124,7 +124,7 @@ window.LITTLE_OMAR_LEVELS = (function () {
       ]
     },
     {
-      lvl: 9, title_en: "Level 9: Mosque & Prayer Ready", title_ar: "المستوى ٩: الاستعداد للصلاة",
+      lvl: 9, title_en: "Level 9: Mosque & Prayer Ready", title_ar: "المستوى ٩: الاستعداد للمسجد والصلاة",
       type: "sort", free: false,
       zones: [
         { id: "shelf", label_en: "Ready for Salah", label_ar: "مستعد للصلاة" },
