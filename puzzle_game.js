@@ -1,7 +1,7 @@
 // Islamic Picture-Tile Jigsaw Puzzle Engine for Little Omar (Ages 2-5).
 // 4x4 rounded grid, 4 chunky wooden-edge polyomino pieces clipped via SVG <clipPath>.
-// Dual input (pointer drag + tap-to-place), magnetic snap, zero rotation, zero timer,
-// gentle encouraging miss feedback, hint-halo after 2 misses / 4s idle,
+// Pre-reader visual-first UI (zero visible text), single-pointer-locked drag + tap-to-place,
+// randomized Fisher-Yates tray order per round, magnetic snap, gentle 3.5s idle / 2-miss visual hint,
 // seam-fade reveal + one-time +2 star reward under `little_omar_starred_puzzles_v1`.
 (function () {
   const STARRED_PUZZLES_KEY = "little_omar_starred_puzzles_v1";
@@ -12,14 +12,19 @@
   }
 
   const CELL = 100;
+  let activeDragHandles = [];
+
   let state = {
-    mode: "gallery", // "gallery" | "play"
+    mode: "play", // "play" | "gallery"
     activeIdx: 0,
     placed: new Set(),
     selectedPiece: null,
     missCounts: {},
     hintPiece: null,
     idleTimer: null,
+    trayOrder: null,
+    prevTrayKey: "",
+    isTransitioning: false,
     starred: new Set(safeJSON(localStorage.getItem(STARRED_PUZZLES_KEY), [])),
     solved: new Set(safeJSON(localStorage.getItem(SOLVED_PUZZLES_KEY), []))
   };
@@ -29,6 +34,13 @@
     localStorage.setItem(SOLVED_PUZZLES_KEY, JSON.stringify([...state.solved]));
   }
 
+  function clearDragHandles() {
+    activeDragHandles.forEach((h) => {
+      try { h?.destroy?.(); } catch (_) {}
+    });
+    activeDragHandles = [];
+  }
+
   function clearIdle() {
     if (state.idleTimer) {
       clearTimeout(state.idleTimer);
@@ -36,17 +48,53 @@
     }
   }
 
+  function nextTrayOrder() {
+    const base = [0, 1, 2, 3];
+    const order = window.LittleOmarDrag?.shuffleAvoidRepeat
+      ? window.LittleOmarDrag.shuffleAvoidRepeat(base, state.prevTrayKey, (x) => String(x), state.trayOrder)
+      : base.slice().sort(() => Math.random() - 0.5);
+    state.trayOrder = order;
+    state.prevTrayKey = order.join("|");
+    return order;
+  }
+
+  function startRound(idx) {
+    if (typeof idx === "number") {
+      state.activeIdx = idx;
+    }
+    state.placed.clear();
+    state.selectedPiece = null;
+    state.missCounts = {};
+    state.hintPiece = null;
+    state.isTransitioning = false;
+    nextTrayOrder();
+  }
+
   function scheduleIdleHint(puzzle, onHint) {
     clearIdle();
-    const nextUnplaced = [0, 1, 2, 3].find((i) => !state.placed.has(i));
+    if (state.isTransitioning) return;
+    const order = state.trayOrder || [0, 1, 2, 3];
+    const nextUnplaced = order.find((i) => !state.placed.has(i));
     if (nextUnplaced === undefined) return;
     state.idleTimer = setTimeout(() => {
-      if (state.mode !== "play") return;
+      if (state.mode !== "play" || state.isTransitioning) return;
+      if (window.LittleOmarDrag?.isDragging?.()) {
+        scheduleIdleHint(puzzle, onHint);
+        return;
+      }
       state.hintPiece = state.selectedPiece !== null && !state.placed.has(state.selectedPiece)
         ? state.selectedPiece
         : nextUnplaced;
       onHint?.();
-    }, 4000);
+    }, 3500);
+  }
+
+  function goldenStarSVG(size = 18) {
+    return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true"><path d="M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.2z" fill="#F2C14E" stroke="#C89322" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+  }
+
+  function checkMarkSVG(size = 20) {
+    return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7.5"/></svg>`;
   }
 
   // Renders a single chunky wooden-edge polyomino piece SVG cropped tightly to its bounds
@@ -63,7 +111,6 @@
     const sceneMarkup = puzzle.renderScene();
     const bevel = art.pieceClipSVG(cells, CELL);
     const edgeColor = options.edgeColor || "#5D3E28";
-    const highlightColor = options.highlightColor || "rgba(255,255,255,0.42)";
 
     return `<svg class="pz-piece-svg" viewBox="${vbX} ${vbY} ${vbW} ${vbH}" width="${options.width || 110}" height="${options.height || 110}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
@@ -79,22 +126,13 @@
   }
 
   function renderGallery(mount, ctx) {
+    window.LittleOmarDrag?.cleanupAll?.();
+    clearDragHandles();
     clearIdle();
     const puzzles = window.LITTLE_OMAR_PUZZLES || [];
     const lang = ctx.getLang();
-    const heading = lang === "ar" ? "ألغاز عمر الإسلامية" : "Picture Puzzles";
-    const sub = lang === "ar" ? "اختر صورة وركّب القطع!" : "Pick a picture & snap the tiles!";
 
-    mount.innerHTML = `
-      <div class="pz-gallery-head">
-        <div class="pz-omar-mini">${window.renderOmarMascot("idle", 56)}</div>
-        <div>
-          <h2 class="pz-heading">${heading}</h2>
-          <p class="pz-sub">${sub}</p>
-        </div>
-      </div>
-      <div class="pz-gallery-grid" id="pzGalleryGrid"></div>
-    `;
+    mount.innerHTML = `<div class="pz-gallery-grid" id="pzGalleryGrid"></div>`;
 
     const grid = mount.querySelector("#pzGalleryGrid");
     puzzles.forEach((pz, idx) => {
@@ -110,16 +148,12 @@
             ${pz.renderScene()}
           </svg>
         </div>
-        <span class="pz-tile-title"><span class="pz-tile-badge" dir="ltr">${isSolved ? "✓" : `P${idx + 1}`}</span>${lang === "ar" ? pz.title_ar : pz.title_en}</span>
+        ${isSolved ? `<span class="pz-tile-star-badge" aria-hidden="true">${goldenStarSVG(22)}</span>` : ""}
       `;
       tile.onclick = () => {
         window.LittleOmarSFX?.click();
         state.mode = "play";
-        state.activeIdx = idx;
-        state.placed.clear();
-        state.selectedPiece = null;
-        state.missCounts = {};
-        state.hintPiece = null;
+        startRound(idx);
         renderPlay(mount, ctx);
       };
       grid.appendChild(tile);
@@ -127,30 +161,40 @@
   }
 
   function renderPlay(mount, ctx) {
+    window.LittleOmarDrag?.cleanupAll?.();
+    clearDragHandles();
     clearIdle();
+
     const puzzles = window.LITTLE_OMAR_PUZZLES || [];
     const puzzle = puzzles[state.activeIdx] || puzzles[0];
     if (!puzzle) return;
+    if (!state.trayOrder) {
+      nextTrayOrder();
+    }
+
     const lang = ctx.getLang();
     const art = window.LittleOmarPuzzleArt;
     const isComplete = state.placed.size === 4;
     const sceneMarkup = puzzle.renderScene();
 
-    // Pips (0..4)
+    // 4 big visual star/dot pips showing placed pieces (0..4)
     const pipsHTML = [0, 1, 2, 3].map((i) =>
       i < state.placed.size
-        ? `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.2z" fill="#F2C14E" stroke="#C89322" stroke-width="1.3"/></svg>`
-        : `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="rgba(59,35,20,0.16)"/></svg>`
+        ? goldenStarSVG(24)
+        : `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="rgba(59,35,20,0.16)"/></svg>`
     ).join("");
 
-    // Compact P1-P6 switcher pills
+    // 6 visual stepping-stone dots/circles (golden star SVG when solved, zero text)
     const pillsHTML = puzzles.map((pz, idx) => {
       const active = idx === state.activeIdx;
       const done = state.solved.has(pz.id);
-      return `<button type="button" class="pz-switch-pill${active ? " active" : ""}${done ? " done" : ""}" data-idx="${idx}" dir="ltr" aria-label="${lang === "ar" ? pz.title_ar : pz.title_en}">${done && !active ? "✓" : `P${idx + 1}`}</button>`;
+      const inner = done
+        ? goldenStarSVG(18)
+        : `<svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="currentColor" opacity="0.72"/></svg>`;
+      return `<button type="button" class="pz-switch-pill${active ? " active" : ""}${done ? " done" : ""}" data-idx="${idx}" aria-label="${lang === "ar" ? pz.title_ar : pz.title_en}" aria-selected="${active ? "true" : "false"}">${inner}</button>`;
     }).join("");
 
-    // Build recessed 4x4 grid + placed pieces + ghost hint layer
+    // Build recessed 4x4 grid + placed pieces + hint outline layer
     const cellRects = [];
     for (let r = 0; r < 4; r++) {
       for (let c = 0; c < 4; c++) {
@@ -178,12 +222,11 @@
 
     const hoverGhostLayer = `<g id="pzHoverGhost" class="pz-hover-ghost hidden"></g>`;
 
-    const completeOverlay = isComplete
+    const completeReveal = isComplete
       ? `<g class="pz-full-reveal">${sceneMarkup}</g>`
       : "";
 
-    // Order tray pieces consistently (shuffled visually once per puzzle via fixed order)
-    const trayOrder = [2, 0, 3, 1];
+    const trayOrder = state.trayOrder;
 
     mount.innerHTML = `
       <div class="pz-play-shell">
@@ -196,16 +239,13 @@
           </button>
           <div class="pz-pills" role="tablist">${pillsHTML}</div>
           <button type="button" id="pzReplayIconBtn" class="pz-chip-btn" aria-label="${lang === "ar" ? "إعادة" : "Replay"}">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
           </button>
         </div>
 
         <div class="pz-status-row">
           <div class="pz-omar-slot" id="pzOmarSlot">${window.renderOmarMascot(isComplete ? "cheer" : "idle", 52)}</div>
-          <div class="pz-title-wrap">
-            <div class="pz-scene-title">${lang === "ar" ? puzzle.title_ar : puzzle.title_en}</div>
-            <div class="pz-pips" dir="ltr">${pipsHTML}</div>
-          </div>
+          <div class="pz-pips" dir="ltr">${pipsHTML}</div>
         </div>
 
         <div class="pz-stage">
@@ -216,21 +256,18 @@
               ${hintLayer}
               ${placedLayers}
               ${hoverGhostLayer}
-              ${completeOverlay}
+              ${completeReveal}
             </svg>
           </div>
 
           ${isComplete ? `
-            <div class="pz-complete-card">
-              <div class="pz-complete-msg">${lang === "ar" ? puzzle.complete_ar : puzzle.complete_en}</div>
-              <div class="pz-complete-actions">
-                <button type="button" id="pzNextBtn" class="cta-btn cta-teal">
-                  ${lang === "ar" ? "اللغز التالي" : "Next Puzzle"}
-                </button>
-                <button type="button" id="pzReplayBtn" class="cta-btn cta-saffron">
-                  ${lang === "ar" ? "إعادة اللعب" : "Play Again"}
-                </button>
-              </div>
+            <div class="pz-complete-overlay">
+              <button type="button" id="pzNextBtn" class="big-next-btn" aria-label="${lang === "ar" ? "اللغز التالي" : "Next Puzzle"}">
+                <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M7 5.2v13.6c0 1.1 1.2 1.8 2.1 1.2l10.2-6.8c.8-.5.8-1.9 0-2.4L9.1 4C8.2 3.4 7 4.1 7 5.2z"/></svg>
+              </button>
+              <button type="button" id="pzReplayBtn" class="icon-btn icon-btn-lg" aria-label="${lang === "ar" ? "إعادة اللعب" : "Play Again"}">
+                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
             </div>
           ` : `
             <div class="pz-tray" id="pzTray" aria-label="${lang === "ar" ? "قطع الأحجية" : "Puzzle pieces"}"></div>
@@ -242,25 +279,20 @@
     // Wire top controls
     mount.querySelector("#pzGalleryBackBtn").onclick = () => {
       window.LittleOmarSFX?.click();
+      state.isTransitioning = false;
       state.mode = "gallery";
       renderGallery(mount, ctx);
     };
     mount.querySelector("#pzReplayIconBtn").onclick = () => {
       window.LittleOmarSFX?.click();
-      state.placed.clear();
-      state.selectedPiece = null;
-      state.missCounts = {};
-      state.hintPiece = null;
+      startRound(state.activeIdx);
       renderPlay(mount, ctx);
     };
     mount.querySelectorAll(".pz-switch-pill").forEach((btn) => {
       btn.onclick = () => {
         window.LittleOmarSFX?.click();
-        state.activeIdx = parseInt(btn.dataset.idx, 10) || 0;
-        state.placed.clear();
-        state.selectedPiece = null;
-        state.missCounts = {};
-        state.hintPiece = null;
+        const nextIdx = parseInt(btn.dataset.idx, 10) || 0;
+        startRound(nextIdx);
         renderPlay(mount, ctx);
       };
     });
@@ -268,19 +300,13 @@
     if (isComplete) {
       mount.querySelector("#pzNextBtn").onclick = () => {
         window.LittleOmarSFX?.click();
-        state.activeIdx = (state.activeIdx + 1) % puzzles.length;
-        state.placed.clear();
-        state.selectedPiece = null;
-        state.missCounts = {};
-        state.hintPiece = null;
+        const nextIdx = (state.activeIdx + 1) % puzzles.length;
+        startRound(nextIdx);
         renderPlay(mount, ctx);
       };
       mount.querySelector("#pzReplayBtn").onclick = () => {
         window.LittleOmarSFX?.click();
-        state.placed.clear();
-        state.selectedPiece = null;
-        state.missCounts = {};
-        state.hintPiece = null;
+        startRound(state.activeIdx);
         renderPlay(mount, ctx);
       };
       return;
@@ -290,6 +316,13 @@
     const hoverGhost = mount.querySelector("#pzHoverGhost");
     const tray = mount.querySelector("#pzTray");
 
+    function clearHoverGhost() {
+      if (hoverGhost) {
+        hoverGhost.innerHTML = "";
+        hoverGhost.classList.add("hidden");
+      }
+    }
+
     function setOmarMood(mood) {
       const slot = mount.querySelector("#pzOmarSlot");
       if (slot && typeof window.renderOmarMascot === "function") {
@@ -298,31 +331,25 @@
     }
 
     function placePiece(pieceIdx, clientX, clientY) {
-      if (state.placed.has(pieceIdx)) return;
+      if (state.isTransitioning || state.placed.has(pieceIdx)) return;
       state.placed.add(pieceIdx);
       state.selectedPiece = null;
       state.hintPiece = null;
       clearIdle();
+      clearHoverGhost();
       window.LittleOmarSFX?.success(lang);
       if (clientX && clientY) ctx.starBurstAt?.(clientX, clientY);
 
       if (state.placed.size === 4) {
+        state.isTransitioning = true;
         state.solved.add(puzzle.id);
-        let earned = 0;
         if (!state.starred.has(puzzle.id)) {
           state.starred.add(puzzle.id);
-          earned = 2;
           ctx.addStars?.(2);
         }
         savePuzzleState();
         window.LittleOmarSFX?.levelUp(lang);
         ctx.launchConfetti?.();
-        ctx.showToast?.(
-          earned > 0
-            ? (lang === "ar" ? "يا سلام! +٢ نجمتان!" : "Hooray! +2 Stars!")
-            : (lang === "ar" ? "رائع! أكملت الصورة!" : "Awesome! Picture complete!"),
-          false
-        );
       } else {
         savePuzzleState();
       }
@@ -330,13 +357,17 @@
     }
 
     function handleMiss(pieceIdx) {
+      if (state.isTransitioning || state.placed.has(pieceIdx)) return;
       state.missCounts[pieceIdx] = (state.missCounts[pieceIdx] || 0) + 1;
       window.LittleOmarSFX?.wrong(lang);
       setOmarMood("encourage");
-      ctx.showToast?.(lang === "ar" ? "لنجرّب هذا المكان!" : "Let's try this one!", false);
       if (state.missCounts[pieceIdx] >= 2) {
         state.hintPiece = pieceIdx;
         renderPlay(mount, ctx);
+      } else {
+        scheduleIdleHint(puzzle, () => {
+          if (state.mode === "play" && mount.isConnected) renderPlay(mount, ctx);
+        });
       }
     }
 
@@ -356,7 +387,11 @@
     function clientToBoardSVG(clientX, clientY) {
       const rect = boardSvg.getBoundingClientRect();
       return {
-        inside: clientX >= rect.left - 24 && clientX <= rect.right + 24 && clientY >= rect.top - 24 && clientY <= rect.bottom + 24,
+        inside:
+          clientX >= rect.left - 28 &&
+          clientX <= rect.right + 28 &&
+          clientY >= rect.top - 28 &&
+          clientY <= rect.bottom + 28,
         x: ((clientX - rect.left) / rect.width) * 400,
         y: ((clientY - rect.top) / rect.height) * 400
       };
@@ -364,7 +399,9 @@
 
     // Tap-to-place directly on board when a piece is selected
     boardSvg.addEventListener("pointerdown", (e) => {
+      if (state.isTransitioning) return;
       if (state.selectedPiece === null || state.placed.has(state.selectedPiece)) return;
+      if (window.LittleOmarDrag?.isDragging?.()) return;
       const pt = clientToBoardSVG(e.clientX, e.clientY);
       if (!pt.inside) return;
       if (isNearHome(state.selectedPiece, pt.x, pt.y)) {
@@ -374,100 +411,74 @@
       }
     });
 
-    // Populate tray with 4 chunky wooden pieces
+    // Populate tray with 4 chunky wooden pieces in randomized per-round order
     trayOrder.forEach((pieceIdx) => {
       const isPlaced = state.placed.has(pieceIdx);
+      const isHinted = hintIdx === pieceIdx;
       const slot = document.createElement("button");
       slot.type = "button";
       slot.className = "pz-tray-slot"
         + (isPlaced ? " placed" : "")
-        + (state.selectedPiece === pieceIdx ? " selected" : "");
+        + (state.selectedPiece === pieceIdx ? " selected" : "")
+        + (isHinted ? " idle-nudge" : "");
       slot.setAttribute("aria-label", `${lang === "ar" ? "قطعة" : "Piece"} ${pieceIdx + 1}`);
+
       if (isPlaced) {
         slot.disabled = true;
-        slot.innerHTML = `<span class="pz-slot-check" aria-hidden="true">✓</span>`;
+        slot.innerHTML = `<span class="pz-slot-check" aria-hidden="true">${checkMarkSVG(20)}</span>`;
       } else {
         slot.innerHTML = renderPieceSVG(puzzle, pieceIdx, "tray", { width: 112, height: 100 });
 
-        // Unified pointer drag + tap-to-select
-        let dragging = false;
-        let moved = false;
-        let startX = 0;
-        let startY = 0;
-        let ghost = null;
-        let pointerId = null;
-
-        const clearGhost = () => {
-          if (ghost) { ghost.remove(); ghost = null; }
-          if (hoverGhost) {
-            hoverGhost.innerHTML = "";
-            hoverGhost.classList.add("hidden");
-          }
-          slot.classList.remove("dragging-source");
-          dragging = false;
-          pointerId = null;
-        };
-
-        slot.addEventListener("pointerdown", (e) => {
-          if (e.button && e.button !== 0) return;
-          pointerId = e.pointerId;
-          startX = e.clientX;
-          startY = e.clientY;
-          moved = false;
-          dragging = true;
-          try { slot.setPointerCapture(pointerId); } catch (_) {}
-        });
-
-        slot.addEventListener("pointermove", (e) => {
-          if (!dragging || e.pointerId !== pointerId) return;
-          const dx = e.clientX - startX;
-          const dy = e.clientY - startY;
-          if (!moved && Math.hypot(dx, dy) > 7) {
-            moved = true;
-            window.LittleOmarSFX?.pickup();
-            slot.classList.add("dragging-source");
-            ghost = document.createElement("div");
-            ghost.className = "pz-drag-ghost";
-            ghost.innerHTML = renderPieceSVG(puzzle, pieceIdx, "drag", { width: 156, height: 156 });
-            document.body.appendChild(ghost);
-          }
-          if (moved && ghost) {
-            e.preventDefault();
-            ghost.style.left = `${e.clientX}px`;
-            ghost.style.top = `${e.clientY}px`;
-            const pt = clientToBoardSVG(e.clientX, e.clientY);
-            if (pt.inside && isNearHome(pieceIdx, pt.x, pt.y)) {
-              hoverGhost.innerHTML = `<g fill="rgba(255,253,247,0.42)" stroke="#FFFDF7" stroke-width="5" stroke-dasharray="10 8">${art.pieceRectsSVG(puzzle.partition[pieceIdx], CELL, 4, 16)}</g>`;
-              hoverGhost.classList.remove("hidden");
-            } else {
-              hoverGhost.innerHTML = "";
-              hoverGhost.classList.add("hidden");
-            }
-          }
-        });
-
-        slot.addEventListener("pointerup", (e) => {
-          if (!dragging || e.pointerId !== pointerId) return;
-          try { slot.releasePointerCapture(pointerId); } catch (_) {}
-          const didMove = moved;
-          clearGhost();
-          if (didMove) {
-            const pt = clientToBoardSVG(e.clientX, e.clientY);
-            if (pt.inside) {
-              if (isNearHome(pieceIdx, pt.x, pt.y)) {
-                placePiece(pieceIdx, e.clientX, e.clientY);
+        if (window.LittleOmarDrag?.attachDrag) {
+          const handle = window.LittleOmarDrag.attachDrag(slot, {
+            dropSelector: "#pzBoardSvg",
+            hitPadding: 28,
+            ghostClass: "pz-drag-ghost",
+            ghostHTML: () => renderPieceSVG(puzzle, pieceIdx, "drag", { width: 156, height: 156 }),
+            canDrag: () => !state.isTransitioning && !state.placed.has(pieceIdx),
+            onStart: () => {
+              clearIdle();
+              window.LittleOmarSFX?.pickup();
+            },
+            onMove: (target, x, y) => {
+              const pt = clientToBoardSVG(x, y);
+              if ((target || pt.inside) && isNearHome(pieceIdx, pt.x, pt.y)) {
+                hoverGhost.innerHTML = `<g fill="rgba(255,253,247,0.42)" stroke="#FFFDF7" stroke-width="5" stroke-dasharray="10 8">${art.pieceRectsSVG(puzzle.partition[pieceIdx], CELL, 4, 16)}</g>`;
+                hoverGhost.classList.remove("hidden");
               } else {
-                handleMiss(pieceIdx);
+                clearHoverGhost();
               }
+            },
+            onDrop: (target, x, y) => {
+              clearHoverGhost();
+              const pt = clientToBoardSVG(x, y);
+              if (target || pt.inside) {
+                if (isNearHome(pieceIdx, pt.x, pt.y)) {
+                  placePiece(pieceIdx, x, y);
+                } else {
+                  handleMiss(pieceIdx);
+                }
+              } else {
+                scheduleIdleHint(puzzle, () => {
+                  if (state.mode === "play" && mount.isConnected) renderPlay(mount, ctx);
+                });
+              }
+            },
+            onCancel: () => {
+              clearHoverGhost();
+              scheduleIdleHint(puzzle, () => {
+                if (state.mode === "play" && mount.isConnected) renderPlay(mount, ctx);
+              });
+            },
+            onTap: () => {
+              if (state.isTransitioning || state.placed.has(pieceIdx)) return;
+              window.LittleOmarSFX?.click();
+              state.selectedPiece = state.selectedPiece === pieceIdx ? null : pieceIdx;
+              renderPlay(mount, ctx);
             }
-          } else {
-            window.LittleOmarSFX?.click();
-            state.selectedPiece = state.selectedPiece === pieceIdx ? null : pieceIdx;
-            renderPlay(mount, ctx);
-          }
-        });
-
-        slot.addEventListener("pointercancel", clearGhost);
+          });
+          activeDragHandles.push(handle);
+        }
       }
       tray.appendChild(slot);
     });
@@ -479,24 +490,34 @@
 
   window.LittleOmarPuzzleGame = {
     mount(container, ctx) {
+      window.LittleOmarDrag?.cleanupAll?.();
       if (!container) return;
       if (state.mode === "play") renderPlay(container, ctx);
       else renderGallery(container, ctx);
     },
     openGallery(container, ctx) {
+      window.LittleOmarDrag?.cleanupAll?.();
       state.mode = "gallery";
       renderGallery(container, ctx);
     },
     resetAll() {
+      window.LittleOmarDrag?.cleanupAll?.();
+      clearDragHandles();
+      clearIdle();
       state.starred.clear();
       state.solved.clear();
       state.placed.clear();
       state.selectedPiece = null;
       state.hintPiece = null;
       state.missCounts = {};
+      state.trayOrder = null;
+      state.prevTrayKey = "";
+      state.isTransitioning = false;
       savePuzzleState();
     },
     destroy() {
+      window.LittleOmarDrag?.cleanupAll?.();
+      clearDragHandles();
       clearIdle();
     }
   };

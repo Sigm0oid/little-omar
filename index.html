@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#F2C14E" />
+  <meta name="theme-color" content="#7DD3FC" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%232FA8A0'/%3E%3Cpath d='M32 14l5.2 10.6 11.7 1.7-8.4 8.2 2 11.6L32 40.6l-10.5 5.5 2-11.6-8.4-8.2 11.7-1.7z' fill='%23F2C14E'/%3E%3C/svg%3E" />
   <title>Little Omar — Ages 2–5</title>
   <link rel="manifest" href="manifest.json" />
@@ -13,34 +13,212 @@
   <!-- Fixed clipped layer for celebratory confetti & star bursts (never triggers overflow) -->
   <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
 
-  <!-- Background decorative environment layer (sunbeams, hills, arches, twilight stars) -->
-  <div class="scene-bg" aria-hidden="true"></div>
+  <!-- Rich storybook decorative backdrop (sky, sun, clouds, rolling hills, daisies, butterfly + shadow meadow decor) -->
+  <div class="scene-bg" aria-hidden="true">
+    <!-- Warm smiling sun -->
+    <div class="sky-sun">
+      <svg viewBox="0 0 140 140" width="140" height="140" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="70" cy="70" r="62" fill="#FFF3B0" opacity="0.35"/>
+        <circle cx="70" cy="70" r="46" fill="#FFE066" opacity="0.55"/>
+        <g stroke="#FFD43B" stroke-width="6" stroke-linecap="round" opacity="0.85">
+          <line x1="70" y1="8" x2="70" y2="20"/>
+          <line x1="70" y1="120" x2="70" y2="132"/>
+          <line x1="8" y1="70" x2="20" y2="70"/>
+          <line x1="120" y1="70" x2="132" y2="70"/>
+          <line x1="26" y1="26" x2="35" y2="35"/>
+          <line x1="105" y1="105" x2="114" y2="114"/>
+          <line x1="114" y1="26" x2="105" y2="35"/>
+          <line x1="35" y1="105" x2="26" y2="114"/>
+        </g>
+        <circle cx="70" cy="70" r="34" fill="#FFD43B"/>
+        <circle cx="58" cy="58" r="10" fill="#FFF9DB" opacity="0.65"/>
+      </svg>
+    </div>
+
+    <!-- Fluffy drifting clouds -->
+    <div class="sky-clouds">
+      <svg class="cloud cloud-1" viewBox="0 0 180 76" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#FFFFFF" opacity="0.92">
+          <circle cx="46" cy="46" r="22"/>
+          <circle cx="78" cy="34" r="30"/>
+          <circle cx="116" cy="40" r="25"/>
+          <circle cx="142" cy="48" r="18"/>
+          <rect x="44" y="42" width="98" height="26" rx="13"/>
+        </g>
+      </svg>
+      <svg class="cloud cloud-2" viewBox="0 0 150 64" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#FFFFFF" opacity="0.82">
+          <circle cx="38" cy="38" r="18"/>
+          <circle cx="68" cy="28" r="24"/>
+          <circle cx="100" cy="34" r="20"/>
+          <rect x="36" y="34" width="66" height="22" rx="11"/>
+        </g>
+      </svg>
+      <svg class="cloud cloud-3" viewBox="0 0 140 58" xmlns="http://www.w3.org/2000/svg">
+        <g fill="#FFFFFF" opacity="0.74">
+          <circle cx="34" cy="34" r="16"/>
+          <circle cx="62" cy="25" r="21"/>
+          <circle cx="92" cy="31" r="18"/>
+          <rect x="32" y="31" width="62" height="19" rx="9.5"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Playful fluttering butterfly -->
+    <div class="meadow-butterfly">
+      <svg viewBox="0 0 64 52" width="54" height="44" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="20" cy="20" rx="14" ry="11" fill="#FF8FAB" transform="rotate(-22 20 20)"/>
+        <ellipse cx="44" cy="20" rx="14" ry="11" fill="#FF8FAB" transform="rotate(22 44 20)"/>
+        <ellipse cx="22" cy="34" rx="10" ry="8" fill="#FFD166" transform="rotate(18 22 34)"/>
+        <ellipse cx="42" cy="34" rx="10" ry="8" fill="#FFD166" transform="rotate(-18 42 34)"/>
+        <circle cx="18" cy="18" r="3.5" fill="#FFF3B0"/>
+        <circle cx="46" cy="18" r="3.5" fill="#FFF3B0"/>
+        <rect x="29.5" y="14" width="5" height="24" rx="2.5" fill="#5C3D2E"/>
+        <path d="M31 15 Q26 6 22 8 M33 15 Q38 6 42 8" fill="none" stroke="#5C3D2E" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <!-- Rolling green meadow hills + daisies -->
+    <div class="meadow-hills">
+      <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,150 Q260,55 560,130 T1200,110 L1200,320 L0,320 Z" fill="#9BE15D"/>
+        <path d="M0,190 Q340,105 680,175 T1200,165 L1200,320 L0,320 Z" fill="#74C64D"/>
+        <path d="M0,245 Q380,190 760,235 T1200,220 L1200,320 L0,320 Z" fill="#58B347"/>
+        <!-- Cute white daisies with sunny centers -->
+        <g transform="translate(130,232)">
+          <circle cx="0" cy="-9" r="6" fill="#FFFFFF"/><circle cx="8.5" cy="-3" r="6" fill="#FFFFFF"/>
+          <circle cx="5.5" cy="7" r="6" fill="#FFFFFF"/><circle cx="-5.5" cy="7" r="6" fill="#FFFFFF"/>
+          <circle cx="-8.5" cy="-3" r="6" fill="#FFFFFF"/><circle cx="0" cy="0" r="5.5" fill="#FFD43B"/>
+        </g>
+        <g transform="translate(340,268) scale(0.85)">
+          <circle cx="0" cy="-9" r="6" fill="#FFFFFF"/><circle cx="8.5" cy="-3" r="6" fill="#FFFFFF"/>
+          <circle cx="5.5" cy="7" r="6" fill="#FFFFFF"/><circle cx="-5.5" cy="7" r="6" fill="#FFFFFF"/>
+          <circle cx="-8.5" cy="-3" r="6" fill="#FFFFFF"/><circle cx="0" cy="0" r="5.5" fill="#FFD43B"/>
+        </g>
+        <g transform="translate(880,246) scale(0.95)">
+          <circle cx="0" cy="-9" r="6" fill="#FFFFFF"/><circle cx="8.5" cy="-3" r="6" fill="#FFFFFF"/>
+          <circle cx="5.5" cy="7" r="6" fill="#FFFFFF"/><circle cx="-5.5" cy="7" r="6" fill="#FFFFFF"/>
+          <circle cx="-8.5" cy="-3" r="6" fill="#FFFFFF"/><circle cx="0" cy="0" r="5.5" fill="#FFD43B"/>
+        </g>
+        <g transform="translate(1060,270) scale(0.8)">
+          <circle cx="0" cy="-9" r="6" fill="#FFFFFF"/><circle cx="8.5" cy="-3" r="6" fill="#FFFFFF"/>
+          <circle cx="5.5" cy="7" r="6" fill="#FFFFFF"/><circle cx="-5.5" cy="7" r="6" fill="#FFFFFF"/>
+          <circle cx="-8.5" cy="-3" r="6" fill="#FFFFFF"/><circle cx="0" cy="0" r="5.5" fill="#FFD43B"/>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Shadow-mode storybook forest frame (leafy top vines + bottom bushes & red-capped mushrooms) -->
+    <div class="shadow-decor">
+      <svg class="shadow-vines" viewBox="0 0 1200 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0,0 L1200,0 L1200,44 Q1080,82 950,38 Q810,92 660,40 Q510,88 360,36 Q190,94 0,48 Z" fill="#3B8C40" opacity="0.88"/>
+        <g fill="#57B84F">
+          <ellipse cx="90" cy="54" rx="34" ry="16" transform="rotate(-18 90 54)"/>
+          <ellipse cx="185" cy="68" rx="30" ry="14" transform="rotate(14 185 68)"/>
+          <ellipse cx="340" cy="48" rx="32" ry="14" transform="rotate(-12 340 48)"/>
+          <ellipse cx="520" cy="64" rx="30" ry="13" transform="rotate(16 520 64)"/>
+          <ellipse cx="690" cy="46" rx="34" ry="15" transform="rotate(-15 690 46)"/>
+          <ellipse cx="860" cy="68" rx="30" ry="14" transform="rotate(14 860 68)"/>
+          <ellipse cx="1040" cy="52" rx="34" ry="16" transform="rotate(-16 1040 52)"/>
+          <ellipse cx="1140" cy="66" rx="28" ry="13" transform="rotate(20 1140 66)"/>
+        </g>
+        <g fill="#8BE066" opacity="0.72">
+          <ellipse cx="140" cy="44" rx="22" ry="10" transform="rotate(12 140 44)"/>
+          <ellipse cx="440" cy="42" rx="22" ry="10" transform="rotate(-14 440 42)"/>
+          <ellipse cx="780" cy="44" rx="24" ry="10" transform="rotate(10 780 44)"/>
+          <ellipse cx="980" cy="42" rx="22" ry="10" transform="rotate(-10 980 42)"/>
+        </g>
+      </svg>
+
+      <svg class="shadow-bushes" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <!-- Full-width lush meadow bushes so both narrow mobile and wide desktop see bushes & mushrooms -->
+        <g fill="#3E9142">
+          <circle cx="52" cy="186" r="62"/>
+          <circle cx="132" cy="196" r="54"/>
+          <circle cx="220" cy="204" r="48"/>
+          <circle cx="340" cy="208" r="52"/>
+          <circle cx="445" cy="200" r="56"/>
+          <circle cx="560" cy="212" r="50"/>
+          <circle cx="675" cy="202" r="54"/>
+          <circle cx="785" cy="208" r="52"/>
+          <circle cx="900" cy="204" r="48"/>
+          <circle cx="1068" cy="196" r="54"/>
+          <circle cx="1148" cy="186" r="62"/>
+        </g>
+        <g fill="#59B84E">
+          <circle cx="38" cy="194" r="48"/>
+          <circle cx="114" cy="204" r="44"/>
+          <circle cx="410" cy="212" r="44"/>
+          <circle cx="520" cy="216" r="40"/>
+          <circle cx="715" cy="214" r="44"/>
+          <circle cx="1086" cy="204" r="44"/>
+          <circle cx="1162" cy="194" r="48"/>
+        </g>
+        <!-- Left red-capped mushroom (visible on desktop) -->
+        <g transform="translate(154,146)">
+          <rect x="16" y="34" width="22" height="32" rx="10" fill="#FFF4DC"/>
+          <path d="M2,40 Q2,6 27,6 Q52,6 52,40 Z" fill="#E64B3C"/>
+          <circle cx="16" cy="24" r="4.5" fill="#FFFDF7"/>
+          <circle cx="32" cy="18" r="5.5" fill="#FFFDF7"/>
+          <circle cx="42" cy="30" r="3.5" fill="#FFFDF7"/>
+        </g>
+        <!-- Center-left red-capped mushroom (visible on mobile & desktop) -->
+        <g transform="translate(420,152) scale(0.84)">
+          <rect x="16" y="34" width="22" height="32" rx="10" fill="#FFF4DC"/>
+          <path d="M2,40 Q2,6 27,6 Q52,6 52,40 Z" fill="#E64B3C"/>
+          <circle cx="16" cy="24" r="4.5" fill="#FFFDF7"/>
+          <circle cx="32" cy="18" r="5.5" fill="#FFFDF7"/>
+          <circle cx="42" cy="30" r="3.5" fill="#FFFDF7"/>
+        </g>
+        <!-- Center-right red-capped mushroom (visible on mobile & desktop) -->
+        <g transform="translate(722,156) scale(0.78)">
+          <rect x="16" y="34" width="22" height="32" rx="10" fill="#FFF4DC"/>
+          <path d="M2,40 Q2,6 27,6 Q52,6 52,40 Z" fill="#E64B3C"/>
+          <circle cx="18" cy="23" r="4.5" fill="#FFFDF7"/>
+          <circle cx="34" cy="20" r="5" fill="#FFFDF7"/>
+        </g>
+        <!-- Right red-capped mushroom pair (visible on desktop) -->
+        <g transform="translate(996,144)">
+          <rect x="16" y="34" width="22" height="34" rx="10" fill="#FFF4DC"/>
+          <path d="M2,40 Q2,6 27,6 Q52,6 52,40 Z" fill="#E64B3C"/>
+          <circle cx="17" cy="24" r="4.5" fill="#FFFDF7"/>
+          <circle cx="33" cy="18" r="5.5" fill="#FFFDF7"/>
+          <circle cx="42" cy="30" r="3.5" fill="#FFFDF7"/>
+        </g>
+        <g transform="translate(1054,166) scale(0.68)">
+          <rect x="16" y="34" width="22" height="32" rx="10" fill="#FFF4DC"/>
+          <path d="M2,40 Q2,6 27,6 Q52,6 52,40 Z" fill="#E64B3C"/>
+          <circle cx="18" cy="23" r="4.5" fill="#FFFDF7"/>
+          <circle cx="36" cy="22" r="4.5" fill="#FFFDF7"/>
+        </g>
+      </svg>
+    </div>
+  </div>
 
   <div class="app">
     <header class="topbar">
       <div class="topbar-start">
-        <button id="homeBtn" type="button" class="icon-btn hidden" aria-label="Home Map" title="Home">
-          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="dir-arrow" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6"/>
+        <button id="homeBtn" type="button" class="icon-btn icon-btn-home hidden" aria-label="Home" title="Home">
+          <svg viewBox="0 0 28 28" width="28" height="28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M4.5 13.5L14 5.2L23.5 13.5" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7.5 12V22C7.5 22.8 8.2 23.5 9 23.5H19C19.8 23.5 20.5 22.8 20.5 22V12" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+            <rect x="11.6" y="16.2" width="4.8" height="7.3" rx="1.6" fill="currentColor"/>
           </svg>
         </button>
-        <div id="brandAvatar" class="brand-avatar" aria-hidden="true"></div>
-        <strong id="brandTitle" class="brand-title">Little Omar</strong>
       </div>
 
       <div class="topbar-center">
         <div id="starCounter" class="star-counter" aria-label="Stars earned">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.5z" fill="#F2C14E" stroke="#C89322" stroke-width="1.2" stroke-linejoin="round"/>
+          <svg viewBox="0 0 28 28" width="26" height="26" aria-hidden="true">
+            <path d="M14 2.6l3.4 6.9 7.6 1.1-5.5 5.3 1.3 7.6L14 19.9l-6.8 3.6 1.3-7.6L3 10.6l7.6-1.1L14 2.6z" fill="#FFD43B" stroke="#D99B16" stroke-width="1.6" stroke-linejoin="round"/>
           </svg>
           <span id="starCountNum" dir="ltr">0</span>
         </div>
       </div>
 
       <div class="topbar-end">
-        <button id="soundBtn" type="button" class="icon-btn" aria-label="Toggle sound" title="Sound"></button>
-        <button id="langBtn" type="button" class="icon-btn icon-btn-lang" aria-label="Switch language">ع</button>
-        <button id="parentBtn" type="button" class="icon-btn icon-btn-muted" aria-label="Parents" title="Parents">
+        <button id="soundBtn" type="button" class="icon-btn icon-btn-sound" aria-label="Toggle sound" title="Sound"></button>
+        <button id="parentBtn" type="button" class="icon-btn icon-btn-parent" aria-label="Parents" title="Parents">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="5" y="11" width="14" height="10" rx="3"/>
             <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
@@ -50,61 +228,22 @@
     </header>
 
     <main class="main-stage">
-      <!-- HOME / MAP VIEW -->
+      <!-- HOME / MODE PICKER VIEW -->
       <section id="viewHome" class="view view-home" aria-label="Home"></section>
-
-      <!-- PLAY (SINGLE-ITEM SORTING) VIEW -->
-      <section id="viewPlay" class="view view-play hidden" aria-label="Play"></section>
-
-      <!-- PUZZLES (ISLAMIC PICTURE-TILE JIGSAW) VIEW -->
-      <section id="viewPuzzles" class="view view-puzzles hidden" aria-label="Puzzles"></section>
 
       <!-- SHADOW MATCH VIEW -->
       <section id="viewShadow" class="view view-shadow hidden" aria-label="Shadow Match"></section>
 
-      <!-- STICKER BOOK VIEW -->
-      <section id="viewStickers" class="view view-stickers hidden" aria-label="Stickers"></section>
+      <!-- PUZZLES VIEW -->
+      <section id="viewPuzzles" class="view view-puzzles hidden" aria-label="Puzzles"></section>
     </main>
-
-    <!-- Floating Bottom Pill Navigation (T3) -->
-    <nav id="bottomPill" class="bottom-pill" aria-label="Main navigation">
-      <button type="button" class="bottom-pill__item" data-nav="home" aria-current="page">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5"/>
-        </svg>
-        <span data-i18n="nav_home">Home</span>
-      </button>
-      <button type="button" class="bottom-pill__item" data-nav="puzzles">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M10 4a2 2 0 1 1 4 0v1h3.5A1.5 1.5 0 0 1 19 6.5V10h-1a2 2 0 1 0 0 4h1v3.5a1.5 1.5 0 0 1-1.5 1.5H14v-1a2 2 0 1 0-4 0v1H6.5A1.5 1.5 0 0 1 5 17.5V14h1a2 2 0 1 0 0-4H5V6.5A1.5 1.5 0 0 1 6.5 5H10V4z"/>
-        </svg>
-        <span data-i18n="nav_puzzles">Puzzles</span>
-      </button>
-      <button type="button" class="bottom-pill__item" data-nav="shadow">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20 14.5A8 8 0 1 1 9.5 4a6.2 6.2 0 0 0 10.5 10.5z"/>
-        </svg>
-        <span data-i18n="nav_shadows">Shadows</span>
-      </button>
-      <button type="button" class="bottom-pill__item" data-nav="stickers">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 2.8l2.8 5.6 6.2.9-4.5 4.3 1.1 6.2L12 16.9l-5.6 2.9 1.1-6.2L3 9.3l6.2-.9L12 2.8z"/>
-        </svg>
-        <span data-i18n="nav_stickers">Stickers</span>
-      </button>
-      <button type="button" class="bottom-pill__item" data-nav="parents">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/>
-        </svg>
-        <span data-i18n="nav_parents">Parents</span>
-      </button>
-    </nav>
 
     <footer dir="rtl" class="site-footer">
       هذا العمل صدقة جارية على روح والدي محمد وملاكي الصغير عمر 🤲
     </footer>
   </div>
 
+  <!-- Toast reserved strictly for Parent Zone confirmations -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <!-- Grown-up Gate Modal (3s press-and-hold + math check) -->
@@ -137,15 +276,8 @@
         <p id="freeNotice" class="modal-copy">Little Omar is 100% free as a Sadaqah Jariyah — no ads, no subscriptions, no paid tiers.</p>
         <div class="tier tier-reset">
           <div>
-            <strong id="resetLvlTitle">Reset This Level</strong>
-            <div id="resetLvlDesc" class="tier-sub">Replay current level without adding extra stars</div>
-          </div>
-          <button id="resetLvlBtn" type="button" class="tier-btn">Replay</button>
-        </div>
-        <div class="tier tier-reset">
-          <div>
             <strong id="resetAllTitle">Reset Progress</strong>
-            <div id="resetAllDesc" class="tier-sub">Clear all stars &amp; completed levels</div>
+            <div id="resetAllDesc" class="tier-sub">Clear all stars &amp; completed puzzles</div>
           </div>
           <button id="resetAllBtn" type="button" class="tier-btn">Reset</button>
         </div>
@@ -154,13 +286,11 @@
   </div>
 
   <script src="sfx.js"></script>
+  <script src="drag_engine.js"></script>
   <script src="omar_mascot.js"></script>
   <script src="shadow_art.js"></script>
-  <script src="zone_art.js"></script>
-  <script src="item_art.js"></script>
   <script src="puzzle_art.js"></script>
   <script src="puzzle_game.js"></script>
-  <script src="tasks_100.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
