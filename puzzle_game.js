@@ -160,6 +160,15 @@
     });
   }
 
+  function roadIconSVG(size = 24) {
+    return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 19c2-4 6-4 8-8s6-4 8-8"/>
+      <circle cx="5" cy="18" r="2.2" fill="currentColor"/>
+      <circle cx="12" cy="11" r="2.2" fill="currentColor"/>
+      <circle cx="19" cy="4" r="2.2" fill="currentColor"/>
+    </svg>`;
+  }
+
   function renderPlay(mount, ctx) {
     window.LittleOmarDrag?.cleanupAll?.();
     clearDragHandles();
@@ -172,7 +181,7 @@
       nextTrayOrder();
     }
 
-    const lang = ctx.getLang();
+    const lang = ctx.getLang ? ctx.getLang() : "en";
     const art = window.LittleOmarPuzzleArt;
     const isComplete = state.placed.size === 4;
     const sceneMarkup = puzzle.renderScene();
@@ -183,16 +192,6 @@
         ? goldenStarSVG(24)
         : `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="rgba(59,35,20,0.16)"/></svg>`
     ).join("");
-
-    // 6 visual stepping-stone dots/circles (golden star SVG when solved, zero text)
-    const pillsHTML = puzzles.map((pz, idx) => {
-      const active = idx === state.activeIdx;
-      const done = state.solved.has(pz.id);
-      const inner = done
-        ? goldenStarSVG(18)
-        : `<svg viewBox="0 0 16 16" width="10" height="10" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="currentColor" opacity="0.72"/></svg>`;
-      return `<button type="button" class="pz-switch-pill${active ? " active" : ""}${done ? " done" : ""}" data-idx="${idx}" aria-label="${lang === "ar" ? pz.title_ar : pz.title_en}" aria-selected="${active ? "true" : "false"}">${inner}</button>`;
-    }).join("");
 
     // Build recessed 4x4 grid + placed pieces + hint outline layer
     const cellRects = [];
@@ -227,25 +226,24 @@
       : "";
 
     const trayOrder = state.trayOrder;
+    const cheerOmar = typeof window.renderOmarMascot === "function"
+      ? window.renderOmarMascot("cheer", 96)
+      : "";
 
     mount.innerHTML = `
       <div class="pz-play-shell">
         <div class="pz-top-bar">
-          <button type="button" id="pzGalleryBackBtn" class="pz-chip-btn" aria-label="${lang === "ar" ? "كل الألغاز" : "All Puzzles"}">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
-              <rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/>
-              <rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>
-            </svg>
+          <button type="button" id="pzRoadBtn" class="icon-btn icon-btn-road" aria-label="${lang === "ar" ? "خريطة المستويات" : "Level Road"}" title="Level Road">
+            ${roadIconSVG(24)}
           </button>
-          <div class="pz-pills" role="tablist">${pillsHTML}</div>
-          <button type="button" id="pzReplayIconBtn" class="pz-chip-btn" aria-label="${lang === "ar" ? "إعادة" : "Replay"}">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          <div class="pz-status-row">
+            <span class="level-badge" dir="ltr">#${state.activeIdx + 1}</span>
+            <div class="pz-omar-slot" id="pzOmarSlot">${typeof window.renderOmarMascot === "function" ? window.renderOmarMascot(isComplete ? "cheer" : "idle", 52) : ""}</div>
+            <div class="pz-pips" dir="ltr">${pipsHTML}</div>
+          </div>
+          <button type="button" id="pzReplayIconBtn" class="icon-btn icon-btn-refresh" aria-label="${lang === "ar" ? "إعادة" : "Replay"}" title="Replay">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
           </button>
-        </div>
-
-        <div class="pz-status-row">
-          <div class="pz-omar-slot" id="pzOmarSlot">${window.renderOmarMascot(isComplete ? "cheer" : "idle", 52)}</div>
-          <div class="pz-pips" dir="ltr">${pipsHTML}</div>
         </div>
 
         <div class="pz-stage">
@@ -262,12 +260,15 @@
 
           ${isComplete ? `
             <div class="pz-complete-overlay">
-              <button type="button" id="pzNextBtn" class="big-next-btn" aria-label="${lang === "ar" ? "اللغز التالي" : "Next Puzzle"}">
-                <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor" aria-hidden="true"><path d="M7 5.2v13.6c0 1.1 1.2 1.8 2.1 1.2l10.2-6.8c.8-.5.8-1.9 0-2.4L9.1 4C8.2 3.4 7 4.1 7 5.2z"/></svg>
-              </button>
-              <button type="button" id="pzReplayBtn" class="icon-btn icon-btn-lg" aria-label="${lang === "ar" ? "إعادة اللعب" : "Play Again"}">
-                <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-              </button>
+              <div class="win-mascot" aria-hidden="true">${cheerOmar}</div>
+              <div class="win-actions">
+                <button type="button" id="pzWinRoadBtn" class="icon-btn icon-btn-lg win-road-btn" aria-label="${lang === "ar" ? "خريطة المستويات" : "Level Road"}" title="Level Road">
+                  ${roadIconSVG(30)}
+                </button>
+                <button type="button" id="pzNextBtn" class="big-next-btn" aria-label="${lang === "ar" ? "اللغز التالي" : "Next Puzzle"}">
+                  <svg viewBox="0 0 48 48" width="42" height="42" fill="currentColor" aria-hidden="true"><path d="M15 10.5C15 8.2 17.5 6.8 19.5 8L38.5 20.5C40.3 21.7 40.3 24.3 38.5 25.5L19.5 38C17.5 39.2 15 37.8 15 35.5V10.5Z"/></svg>
+                </button>
+              </div>
             </div>
           ` : `
             <div class="pz-tray" id="pzTray" aria-label="${lang === "ar" ? "قطع الأحجية" : "Puzzle pieces"}"></div>
@@ -277,37 +278,41 @@
     `;
 
     // Wire top controls
-    mount.querySelector("#pzGalleryBackBtn").onclick = () => {
+    mount.querySelector("#pzRoadBtn").onclick = () => {
       window.LittleOmarSFX?.click();
       state.isTransitioning = false;
-      state.mode = "gallery";
-      renderGallery(mount, ctx);
+      if (typeof ctx.onBackToRoad === "function") {
+        ctx.onBackToRoad();
+      } else {
+        state.mode = "gallery";
+        renderGallery(mount, ctx);
+      }
     };
     mount.querySelector("#pzReplayIconBtn").onclick = () => {
       window.LittleOmarSFX?.click();
       startRound(state.activeIdx);
       renderPlay(mount, ctx);
     };
-    mount.querySelectorAll(".pz-switch-pill").forEach((btn) => {
-      btn.onclick = () => {
-        window.LittleOmarSFX?.click();
-        const nextIdx = parseInt(btn.dataset.idx, 10) || 0;
-        startRound(nextIdx);
-        renderPlay(mount, ctx);
-      };
-    });
 
     if (isComplete) {
+      mount.querySelector("#pzWinRoadBtn").onclick = () => {
+        window.LittleOmarSFX?.click();
+        if (typeof ctx.onBackToRoad === "function") {
+          ctx.onBackToRoad();
+        } else {
+          state.mode = "gallery";
+          renderGallery(mount, ctx);
+        }
+      };
       mount.querySelector("#pzNextBtn").onclick = () => {
         window.LittleOmarSFX?.click();
         const nextIdx = (state.activeIdx + 1) % puzzles.length;
-        startRound(nextIdx);
-        renderPlay(mount, ctx);
-      };
-      mount.querySelector("#pzReplayBtn").onclick = () => {
-        window.LittleOmarSFX?.click();
-        startRound(state.activeIdx);
-        renderPlay(mount, ctx);
+        if (typeof ctx.onNextLevel === "function") {
+          ctx.onNextLevel(nextIdx);
+        } else {
+          startRound(nextIdx);
+          renderPlay(mount, ctx);
+        }
       };
       return;
     }
@@ -348,6 +353,7 @@
           ctx.addStars?.(2);
         }
         savePuzzleState();
+        ctx.onComplete?.(state.activeIdx, puzzle.id);
         window.LittleOmarSFX?.levelUp(lang);
         ctx.launchConfetti?.();
       } else {
@@ -489,16 +495,24 @@
   }
 
   window.LittleOmarPuzzleGame = {
-    mount(container, ctx) {
+    mount(container, ctx = {}) {
       window.LittleOmarDrag?.cleanupAll?.();
       if (!container) return;
-      if (state.mode === "play") renderPlay(container, ctx);
-      else renderGallery(container, ctx);
+      state.mode = "play";
+      if (typeof ctx.levelIdx === "number") {
+        startRound(ctx.levelIdx);
+      } else {
+        startRound(state.activeIdx);
+      }
+      renderPlay(container, ctx);
     },
     openGallery(container, ctx) {
       window.LittleOmarDrag?.cleanupAll?.();
       state.mode = "gallery";
       renderGallery(container, ctx);
+    },
+    getSolvedIds() {
+      return [...state.solved];
     },
     resetAll() {
       window.LittleOmarDrag?.cleanupAll?.();
@@ -507,6 +521,7 @@
       state.starred.clear();
       state.solved.clear();
       state.placed.clear();
+      state.activeIdx = 0;
       state.selectedPiece = null;
       state.hintPiece = null;
       state.missCounts = {};

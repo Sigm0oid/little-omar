@@ -193,6 +193,37 @@
         </g>
       </svg>
     </div>
+
+    <!-- Subtle Ramadan background accents (crescent moon, delicate hanging lanterns, faint twinkling stars) -->
+    <div class="ramadan-decor" aria-hidden="true">
+      <svg class="ramadan-crescent" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="24" cy="24" r="22" fill="#FFE885" opacity="0.22"/>
+        <path d="M28,6 A18,18 0 1,0 38,36 A14,14 0 1,1 28,6 Z" fill="#FFF7CC"/>
+      </svg>
+      <svg class="ramadan-lantern ramadan-lantern--left" viewBox="0 0 36 82" xmlns="http://www.w3.org/2000/svg">
+        <line x1="18" y1="0" x2="18" y2="28" stroke="#F2C14E" stroke-width="1.6"/>
+        <circle cx="18" cy="30" r="3" fill="none" stroke="#E09638" stroke-width="1.6"/>
+        <path d="M12,35 Q18,30 24,35 L26,40 L10,40 Z" fill="#E09638"/>
+        <path d="M10,40 L26,40 L29,56 L24,70 L12,70 L7,56 Z" fill="#FFF3B0" stroke="#E09638" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M14,43 L22,43 L24,56 L20,66 L16,66 L12,56 Z" fill="#FFE066" opacity="0.75"/>
+        <rect x="11" y="70" width="14" height="3.5" rx="1.6" fill="#E09638"/>
+        <path d="M15,73.5 L18,80 L21,73.5 Z" fill="#F2C14E"/>
+      </svg>
+      <svg class="ramadan-lantern ramadan-lantern--right" viewBox="0 0 36 74" xmlns="http://www.w3.org/2000/svg">
+        <line x1="18" y1="0" x2="18" y2="20" stroke="#F2C14E" stroke-width="1.6"/>
+        <circle cx="18" cy="22" r="3" fill="none" stroke="#E09638" stroke-width="1.6"/>
+        <path d="M12,27 Q18,22 24,27 L26,32 L10,32 Z" fill="#E09638"/>
+        <path d="M10,32 L26,32 L29,48 L24,62 L12,62 L7,48 Z" fill="#FFF3B0" stroke="#E09638" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M14,35 L22,35 L24,48 L20,58 L16,58 L12,48 Z" fill="#FFE066" opacity="0.75"/>
+        <rect x="11" y="62" width="14" height="3.5" rx="1.6" fill="#E09638"/>
+        <path d="M15,65.5 L18,72 L21,65.5 Z" fill="#F2C14E"/>
+      </svg>
+      <svg class="ramadan-star ramadan-star--1" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M8,0 L9.8,6.2 L16,8 L9.8,9.8 L8,16 L6.2,9.8 L0,8 L6.2,6.2 Z" fill="#FFF9DB"/></svg>
+      <svg class="ramadan-star ramadan-star--2" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M8,0 L9.8,6.2 L16,8 L9.8,9.8 L8,16 L6.2,9.8 L0,8 L6.2,6.2 Z" fill="#FFF9DB"/></svg>
+      <svg class="ramadan-star ramadan-star--3" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M8,0 L9.8,6.2 L16,8 L9.8,9.8 L8,16 L6.2,9.8 L0,8 L6.2,6.2 Z" fill="#FFF9DB"/></svg>
+      <svg class="ramadan-star ramadan-star--4" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M8,0 L9.8,6.2 L16,8 L9.8,9.8 L8,16 L6.2,9.8 L0,8 L6.2,6.2 Z" fill="#FFF9DB"/></svg>
+      <svg class="ramadan-star ramadan-star--5" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M8,0 L9.8,6.2 L16,8 L9.8,9.8 L8,16 L6.2,9.8 L0,8 L6.2,6.2 Z" fill="#FFF9DB"/></svg>
+    </div>
   </div>
 
   <div class="app">
@@ -231,11 +262,17 @@
       <!-- HOME / MODE PICKER VIEW -->
       <section id="viewHome" class="view view-home" aria-label="Home"></section>
 
+      <!-- WINDING LEVEL ROADMAP VIEW -->
+      <section id="viewRoad" class="view view-road hidden" aria-label="Level Road"></section>
+
       <!-- SHADOW MATCH VIEW -->
       <section id="viewShadow" class="view view-shadow hidden" aria-label="Shadow Match"></section>
 
       <!-- PUZZLES VIEW -->
       <section id="viewPuzzles" class="view view-puzzles hidden" aria-label="Puzzles"></section>
+
+      <!-- DRAG-AND-DROP VIEW -->
+      <section id="viewDragDrop" class="view view-dragdrop hidden" aria-label="Drag and Drop"></section>
     </main>
 
     <footer dir="rtl" class="site-footer">
@@ -274,10 +311,17 @@
       </div>
       <div id="subStep" class="hidden">
         <p id="freeNotice" class="modal-copy">Little Omar is 100% free as a Sadaqah Jariyah — no ads, no subscriptions, no paid tiers.</p>
+        <div class="tier">
+          <div>
+            <strong id="unlockAllTitle">Unlock All Levels</strong>
+            <div id="unlockAllDesc" class="tier-sub">Open all 104 levels across all 3 modes</div>
+          </div>
+          <button id="unlockAllBtn" type="button" class="tier-btn">Unlock</button>
+        </div>
         <div class="tier tier-reset">
           <div>
             <strong id="resetAllTitle">Reset Progress</strong>
-            <div id="resetAllDesc" class="tier-sub">Clear all stars &amp; completed puzzles</div>
+            <div id="resetAllDesc" class="tier-sub">Clear all stars &amp; completed levels</div>
           </div>
           <button id="resetAllBtn" type="button" class="tier-btn">Reset</button>
         </div>
@@ -290,7 +334,9 @@
   <script src="omar_mascot.js"></script>
   <script src="shadow_art.js"></script>
   <script src="puzzle_art.js"></script>
+  <script src="dragdrop_art.js"></script>
   <script src="puzzle_game.js"></script>
+  <script src="dragdrop_game.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
